@@ -1,0 +1,6 @@
+# Installierte Pakete – werden mit "npm install" neu erzeugt
+node_modules/
+# Fertig gebaute Version der Seite – wird mit "npm run build" neu erzeugt
+dist/
+# Mac-Systemdateien
+.DS_Store
