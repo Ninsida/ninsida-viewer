@@ -8,6 +8,7 @@ import { erstelleSteuerung, kameraAufObjekt } from './steuerung.js';
 import { erstelleDruckbett } from './druckbett.js';
 import { erstelleDateiEingang } from './datei-eingang.js';
 import { ladeStl } from './stl-laden.js';
+import { lade3mf } from './dreimf-laden.js';
 import { erstelleBaugruppe, entferneBaugruppe } from './baugruppe.js';
 import { zeigeTeileliste } from './teileliste.js';
 
@@ -48,6 +49,8 @@ erstelleDateiEingang(document.querySelector('#datei-knopf'), async (dateien) => 
     try {
       if (endung === 'stl') {
         alleTeile.push(...(await ladeStl(datei))); // ... = alle Teile einzeln anhängen
+      } else if (endung === '3mf') {
+        alleTeile.push(...(await lade3mf(datei)));
       } else {
         probleme.push(`„${datei.name}“ wird nicht unterstützt`);
       }

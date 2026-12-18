@@ -30,7 +30,18 @@ Privater Web-Viewer, um eigene 3D-Druck-Modelle (Bambu-3MF, STL, KI-Modelle) vor
 ## Lernstand
 _Wird am Ende jeder Phase aktualisiert._
 
-- **Aktuelle Phase:** 1 – STL laden und ansehen ✅ abgeschlossen. Nächste: Phase 2 – 3MF und Baugruppen
+- **Aktuelle Phase:** 2 – 3MF und Baugruppen ✅ abgeschlossen. Nächste: Phase 3 – Schnitt und Messen
+- **Phase 2 gelernt:**
+  - 3MF = ZIP-Datei; entpacken mit fflate (steckt in Three.js: `three/examples/jsm/libs/fflate.module.js`)
+  - XML lesen mit `DOMParser`, Elemente finden mit `getElementsByTagName`, Werte mit `getAttribute`
+  - Bambu-Aufbau: `3D/3dmodel.model` → `<build><item>` → `<object>` → `<component p:path=…>` → Form in `3D/Objects/*.model`
+  - Namen und Teil-Art (normal_part, modifier_part …) in `Metadata/model_settings.config`; Drucker in `project_settings.config`
+  - Transformationsmatrix: 12 Zahlen für Verschieben/Drehen/Skalieren; Matrizen nacheinander anwenden = multiplizieren
+  - Baugruppe = THREE.Group: Teile behalten ihre Lage zueinander, nur die Gruppe wird aufs Bett gestellt
+  - `traverse()` geht alle Kinder einer Gruppe durch; `visible` blendet ein Teil aus
+- **Dateien neu in Phase 2:** `src/baugruppe.js`, `src/teileliste.js`, `src/dreimf-laden.js`; `testdateien/` (nicht im Repo)
+- **Bekannt:** Objekte auf weiteren Bambu-Platten liegen versetzt daneben (Platten-Koordinaten). Einzeln exportierte STLs liegen übereinander, wenn sie am selben Nullpunkt exportiert wurden.
+- **Phase 1:** ✅ abgeschlossen
 - **Phase 1 gelernt:**
   - OrbitControls: Kamera mit Maus/Touch um einen Zielpunkt drehen, zoomen, verschieben; `update()` in jeder Animationsrunde
   - Achsen: Three.js hat Y oben, STL/3D-Druck hat Z oben → Geometrie beim Laden um -90° um X kippen
