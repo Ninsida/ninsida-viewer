@@ -1,15 +1,16 @@
 // datei-eingang.js – Nimmt Dateien entgegen: per Drag-and-drop ins Fenster oder über einen Knopf.
 
 /**
- * Ruft "beiDatei(datei)" auf, sobald jemand eine Datei hineinzieht oder auswählt.
+ * Ruft "beiDateien(liste)" auf, sobald jemand Dateien hineinzieht oder auswählt.
+ * Es können mehrere Dateien auf einmal sein (z. B. alle Teile einer Lampe).
  */
-export function erstelleDateiEingang(knopf, beiDatei) {
-  // --- Weg 1: Knopf "STL öffnen" ---
+export function erstelleDateiEingang(knopf, beiDateien) {
+  // --- Weg 1: Knopf "Datei öffnen" ---
   // Ein unsichtbares Datei-Auswahlfeld des Browsers, das wir per Knopf öffnen
   const auswahl = document.createElement('input');
   auswahl.type = 'file';
-  auswahl.accept = '.stl';
-  auswahl.multiple = true;
+  auswahl.accept = '.stl,.3mf';
+  auswahl.multiple = true; // mehrere Dateien gleichzeitig erlaubt (Cmd-Taste beim Auswählen)
   auswahl.hidden = true; // unsichtbar, aber Teil der Seite (manche Handy-Browser brauchen das)
   document.body.appendChild(auswahl);
   knopf.addEventListener('click', () => auswahl.click());
@@ -37,7 +38,7 @@ export function erstelleDateiEingang(knopf, beiDatei) {
 
   function verarbeite(dateien) {
     if (dateien.length === 0) return;
-    // In Phase 1 laden wir genau eine Datei. Mehrere als Baugruppe kommen in Phase 2.
-    beiDatei(dateien[0], dateien.length);
+    // FileList in eine normale Liste (Array) umwandeln, damit man bequem damit arbeiten kann
+    beiDateien(Array.from(dateien));
   }
 }

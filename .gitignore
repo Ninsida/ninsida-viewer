@@ -4,3 +4,5 @@ node_modules/
 dist/
 # Mac-Systemdateien
 .DS_Store
+# Testdateien (fremde Modelle, nicht ins Repo)
+testdateien/

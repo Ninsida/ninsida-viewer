@@ -8,6 +8,7 @@ import { erstelleSteuerung, kameraAufObjekt } from './steuerung.js';
 import { erstelleDruckbett } from './druckbett.js';
 import { erstelleDateiEingang } from './datei-eingang.js';
 import { ladeStl } from './stl-laden.js';
+import { erstelleBaugruppe, entferneBaugruppe } from './baugruppe.js';
 
 // Das HTML-Element, in das die 3D-Szene gezeichnet wird
 const container = document.querySelector('#viewer');
@@ -30,41 +31,44 @@ aktuellesModell.position.y = 15;
 szene.add(aktuellesModell);
 kameraAufObjekt(kamera, steuerung, aktuellesModell);
 
-// Wenn eine Datei kommt (per Ziehen oder Knopf): prüfen, laden, altes Modell ersetzen
-erstelleDateiEingang(document.querySelector('#stl-knopf'), async (datei, anzahl) => {
-  const endung = datei.name.split('.').pop().toLowerCase();
+// Wenn Dateien kommen (per Ziehen oder Knopf): alle lesen und zu einer Baugruppe zusammenfügen
+erstelleDateiEingang(document.querySelector('#datei-knopf'), async (dateien) => {
+  zeigeStatus(`Lade ${dateien.length === 1 ? dateien[0].name : dateien.length + ' Dateien'} …`);
+  // Kurz warten, damit der Browser den Statustext anzeigt, bevor die Rechenarbeit losgeht
+  await new Promise((fertig) => requestAnimationFrame(fertig));
 
-  if (endung === '3mf') {
-    zeigeStatus('3MF kommt in Phase 2. Bis dahin in Bambu Studio als STL exportieren.', true);
+  const alleTeile = [];
+  const probleme = [];
+
+  // Jede Datei nacheinander lesen
+  for (const datei of dateien) {
+    const endung = datei.name.split('.').pop().toLowerCase();
+    try {
+      if (endung === 'stl') {
+        alleTeile.push(...(await ladeStl(datei))); // ... = alle Teile einzeln anhängen
+      } else {
+        probleme.push(`„${datei.name}“ wird nicht unterstützt`);
+      }
+    } catch (fehler) {
+      console.error(fehler);
+      probleme.push(`„${datei.name}“ konnte nicht gelesen werden`);
+    }
+  }
+
+  if (alleTeile.length === 0) {
+    zeigeStatus(probleme.join(' · ') || 'Keine Teile gefunden', true);
     return;
   }
-  if (endung !== 'stl') {
-    zeigeStatus(`„${datei.name}“ ist keine STL-Datei.`, true);
-    return;
-  }
 
-  zeigeStatus(`Lade ${datei.name} …`);
-  try {
-    const neuesModell = await ladeStl(datei);
-    entferneModell(aktuellesModell);
-    aktuellesModell = neuesModell;
-    szene.add(aktuellesModell);
-    kameraAufObjekt(kamera, steuerung, aktuellesModell);
+  // Altes Modell weg, neue Baugruppe rein, Kamera einpassen
+  entferneBaugruppe(szene, aktuellesModell);
+  aktuellesModell = erstelleBaugruppe(alleTeile);
+  szene.add(aktuellesModell);
+  kameraAufObjekt(kamera, steuerung, aktuellesModell);
 
-    const hinweis = anzahl > 1 ? ' (nur die erste Datei – Baugruppen kommen in Phase 2)' : '';
-    zeigeStatus(datei.name + hinweis);
-  } catch (fehler) {
-    console.error(fehler);
-    zeigeStatus(`„${datei.name}“ konnte nicht gelesen werden.`, true);
-  }
+  const text = alleTeile.length === 1 ? alleTeile[0].name : `${alleTeile.length} Teile`;
+  zeigeStatus([text, ...probleme].join(' · '), probleme.length > 0);
 });
-
-// Altes Modell aus der Szene nehmen und seinen Speicher freigeben
-function entferneModell(modell) {
-  szene.remove(modell);
-  modell.geometry.dispose();
-  modell.material.dispose();
-}
 
 // Text in der Statuszeile anzeigen (rot, wenn es ein Fehler ist)
 function zeigeStatus(text, istFehler = false) {
