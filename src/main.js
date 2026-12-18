@@ -9,10 +9,12 @@ import { erstelleDruckbett } from './druckbett.js';
 import { erstelleDateiEingang } from './datei-eingang.js';
 import { ladeStl } from './stl-laden.js';
 import { erstelleBaugruppe, entferneBaugruppe } from './baugruppe.js';
+import { zeigeTeileliste } from './teileliste.js';
 
 // Das HTML-Element, in das die 3D-Szene gezeichnet wird
 const container = document.querySelector('#viewer');
 const status = document.querySelector('#status');
+const teileliste = document.querySelector('#teileliste');
 
 // Viewer-Kern aufbauen
 const { szene, kamera, renderer } = erstelleSzene(container);
@@ -65,6 +67,7 @@ erstelleDateiEingang(document.querySelector('#datei-knopf'), async (dateien) => 
   aktuellesModell = erstelleBaugruppe(alleTeile);
   szene.add(aktuellesModell);
   kameraAufObjekt(kamera, steuerung, aktuellesModell);
+  zeigeTeileliste(teileliste, aktuellesModell);
 
   const text = alleTeile.length === 1 ? alleTeile[0].name : `${alleTeile.length} Teile`;
   zeigeStatus([text, ...probleme].join(' · '), probleme.length > 0);

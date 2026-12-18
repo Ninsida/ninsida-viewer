@@ -72,6 +72,53 @@ body.ziehen-aktiv::after {
   pointer-events: none;
 }
 
+/* Teileliste: schwebt unten links, scrollt bei vielen Teilen */
+#teileliste {
+  position: fixed;
+  left: 12px;
+  bottom: 12px;
+  max-width: min(320px, calc(100% - 24px));
+  max-height: 40vh;
+  overflow-y: auto;
+  background: rgba(40, 40, 46, 0.9);
+  border: 1px solid #3d3d44;
+  border-radius: 8px;
+  padding: 8px 10px;
+  font-size: 14px;
+}
+#teileliste[hidden] {
+  display: none;
+}
+.teileliste-titel {
+  color: #b5b5bd;
+  margin-bottom: 4px;
+}
+.teil-zeile {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 0;
+}
+.farbpunkt {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+#teileliste .teil-name {
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: none;
+  text-align: left;
+  overflow: hidden;
+  text-overflow: ellipsis; /* zu lange Namen mit … abkürzen */
+  white-space: nowrap;
+}
+#teileliste .teil-name:hover {
+  color: #ff7a1a;
+}
+
 select,
 button {
   font: inherit;
