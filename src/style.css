@@ -16,3 +16,37 @@ body {
   width: 100%;
   height: 100%;
 }
+
+/* Werkzeugleiste: schwebt oben links über der Szene */
+#werkzeugleiste {
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  right: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  pointer-events: none; /* Klicks gehen durch die Leiste hindurch auf die Szene ... */
+}
+
+#werkzeugleiste > * {
+  pointer-events: auto; /* ... außer auf die Bedienelemente selbst */
+  background: rgba(40, 40, 46, 0.85);
+  border: 1px solid #3d3d44;
+  border-radius: 8px;
+  padding: 6px 10px;
+  font-size: 14px;
+}
+
+select,
+button {
+  font: inherit;
+  color: inherit;
+  background: #1a1a1d;
+  border: 1px solid #55555d;
+  border-radius: 6px;
+  padding: 2px 6px;
+  margin-left: 6px;
+  cursor: pointer;
+}
