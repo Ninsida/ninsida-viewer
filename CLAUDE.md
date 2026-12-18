@@ -30,4 +30,12 @@ Privater Web-Viewer, um eigene 3D-Druck-Modelle (Bambu-3MF, STL, KI-Modelle) vor
 ## Lernstand
 _Wird am Ende jeder Phase aktualisiert._
 
-- **Aktuelle Phase:** 0 – Gerüst und erster Würfel (in Arbeit)
+- **Aktuelle Phase:** 0 – Gerüst und erster Würfel (lokal fertig, Upload zu GitHub steht noch aus)
+- **Phase 0 gelernt:**
+  - Terminal-Befehle: `npm install` (Pakete holen), `npm run dev` (Entwicklungsserver starten), `git commit` (Zwischenstand speichern)
+  - Node.js/npm: `package.json` listet die Pakete (vite, three), `node_modules/` enthält sie
+  - Vite: liefert `index.html` + `src/` unter http://localhost:5173 aus und lädt bei Änderungen neu
+  - Three.js-Grundaufbau: Szene, Kamera, Renderer, Licht, Mesh (= Geometrie + Material), Animationsschleife
+  - Module: Jede Datei exportiert Funktionen (`export`), `main.js` holt sie mit `import`
+- **Dateien:** `src/szene.js` (Viewer-Kern), `src/wuerfel.js` (Testwürfel), `src/main.js` (Start), `src/style.css`
+- **Werkzeuge vorhanden:** Node v26, npm 11, Git 2.54, GitHub-CLI `gh` (angemeldet als Ninsida)
