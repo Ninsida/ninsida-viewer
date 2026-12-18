@@ -1,0 +1,18 @@
+/* Grundaussehen der Seite */
+
+/* Ränder entfernen, damit der Viewer das ganze Fenster füllt */
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: #1a1a1d; /* dunkles Grau */
+  color: #eee;
+  font-family: system-ui, sans-serif;
+}
+
+/* Der Bereich für die 3D-Szene: so groß wie das Fenster */
+#viewer {
+  width: 100%;
+  height: 100%;
+}
