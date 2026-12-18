@@ -29,6 +29,9 @@ export function erstelleDruckbett(szene, startBett = 'a1mini') {
     });
     gruppe.clear();
 
+    // "aus" = kein Druckbett anzeigen, die Gruppe bleibt einfach leer
+    if (schluessel === 'aus') return;
+
     const { breite, tiefe } = BETTEN[schluessel];
 
     // 1) Die Platte: ein flaches Rechteck, um 90° gekippt, damit es waagerecht liegt

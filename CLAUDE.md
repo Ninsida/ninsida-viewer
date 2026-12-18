@@ -30,7 +30,17 @@ Privater Web-Viewer, um eigene 3D-Druck-Modelle (Bambu-3MF, STL, KI-Modelle) vor
 ## Lernstand
 _Wird am Ende jeder Phase aktualisiert._
 
-- **Aktuelle Phase:** 0 – Gerüst und erster Würfel ✅ abgeschlossen. Nächste: Phase 1 – STL laden und ansehen
+- **Aktuelle Phase:** 1 – STL laden und ansehen ✅ abgeschlossen. Nächste: Phase 2 – 3MF und Baugruppen
+- **Phase 1 gelernt:**
+  - OrbitControls: Kamera mit Maus/Touch um einen Zielpunkt drehen, zoomen, verschieben; `update()` in jeder Animationsrunde
+  - Achsen: Three.js hat Y oben, STL/3D-Druck hat Z oben → Geometrie beim Laden um -90° um X kippen
+  - Bounding Box: kleinste umschließende Kiste, um ein Modell mittig aufs Bett zu stellen und die Kamera einzupassen
+  - Drag-and-drop: `dragover`/`drop`-Ereignisse, `preventDefault()`, Datei mit `arrayBuffer()` lesen
+  - `async`/`await`: auf etwas warten, das dauert (Datei lesen), ohne die Seite einzufrieren
+  - Speicher freigeben mit `dispose()`, wenn ein Modell ersetzt wird
+- **Dateien neu in Phase 1:** `src/steuerung.js` (Kamera-Steuerung + einpassen), `src/druckbett.js` (A1 mini 180 mm, A2L 330 mm, „Aus“), `src/datei-eingang.js` (Ziehen + Knopf), `src/stl-laden.js` (STL → Mesh auf dem Bett)
+- **Testdateien:** LUMO-Teile in `../modelle/04_lampen/01_LUMO_retro_pilzlampe/stl/` (Schirm 285 mm → passt nur auf A2L)
+- **Phase 0:** ✅ abgeschlossen
 - **GitHub:** öffentliches Repo https://github.com/Ninsida/ninsida-viewer (Remote `origin`, Branch `main`). Hochladen mit `git push`.
 - **Phase 0 gelernt:**
   - Terminal-Befehle: `npm install` (Pakete holen), `npm run dev` (Entwicklungsserver starten), `git commit` (Zwischenstand speichern)
