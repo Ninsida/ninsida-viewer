@@ -30,7 +30,8 @@ Privater Web-Viewer, um eigene 3D-Druck-Modelle (Bambu-3MF, STL, KI-Modelle) vor
 ## Lernstand
 _Wird am Ende jeder Phase aktualisiert._
 
-- **Aktuelle Phase:** 0 – Gerüst und erster Würfel (lokal fertig, Upload zu GitHub steht noch aus)
+- **Aktuelle Phase:** 0 – Gerüst und erster Würfel ✅ abgeschlossen. Nächste: Phase 1 – STL laden und ansehen
+- **GitHub:** öffentliches Repo https://github.com/Ninsida/ninsida-viewer (Remote `origin`, Branch `main`). Hochladen mit `git push`.
 - **Phase 0 gelernt:**
   - Terminal-Befehle: `npm install` (Pakete holen), `npm run dev` (Entwicklungsserver starten), `git commit` (Zwischenstand speichern)
   - Node.js/npm: `package.json` listet die Pakete (vite, three), `node_modules/` enthält sie
