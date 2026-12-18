@@ -39,6 +39,39 @@ body {
   font-size: 14px;
 }
 
+/* Der Knopf steht für sich, ohne extra Rahmen drumherum */
+#werkzeugleiste > button {
+  margin-left: 0;
+  background: #ff7a1a;
+  border-color: #ff7a1a;
+  color: #1a1a1d;
+  font-weight: 600;
+}
+
+/* Statuszeile: Hinweise und Fehlermeldungen */
+#status {
+  color: #b5b5bd;
+}
+#status.fehler {
+  color: #ff8a80;
+}
+
+/* Gestrichelter Rahmen, solange eine Datei über das Fenster gezogen wird */
+body.ziehen-aktiv::after {
+  content: 'Loslassen zum Laden';
+  position: fixed;
+  inset: 12px;
+  border: 3px dashed #ff7a1a;
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  color: #ff7a1a;
+  background: rgba(26, 26, 29, 0.6);
+  pointer-events: none;
+}
+
 select,
 button {
   font: inherit;
