@@ -59,6 +59,7 @@ body {
 /* Alle Zahlen gleich breit, damit sie beim Ändern nicht hin- und herspringen */
 #masse,
 #schnitt-wert,
+#explosion-wert,
 .beschriftung {
   font-variant-numeric: tabular-nums;
 }
@@ -72,8 +73,11 @@ body {
   display: flex;
   flex-direction: column;
   gap: 8px;
+  max-height: calc(100% - 180px); /* Leiste oben bleibt frei, zu viele Panels scrollen */
+  overflow-y: auto;
 }
 .panel {
+  flex-shrink: 0;
   background: rgba(40, 40, 46, 0.9);
   border: 1px solid #3d3d44;
   border-radius: 8px;
@@ -86,22 +90,49 @@ body {
 .panel[hidden] {
   display: none;
 }
+/* Bei nur einem Teil zeigt die Explosion einen Hinweis statt der Regler */
+.panel.nur-ein-teil .nur-bei-mehreren,
+.panel:not(.nur-ein-teil) .nur-bei-einem {
+  display: none;
+}
+.panel summary {
+  cursor: pointer;
+}
+.panel details[open] summary {
+  margin-bottom: 8px;
+}
+.panel details .panel-zeile {
+  margin-bottom: 6px;
+}
+.panel details select {
+  max-width: 190px; /* lange Teilenamen nicht aus dem Panel ragen lassen */
+}
+.panel-zeile > label {
+  display: flex; /* Beschriftung und Auswahl immer in einer Zeile */
+  align-items: center;
+  min-width: 0;
+}
+.panel-zeile > button:first-child {
+  margin-left: 0;
+}
 .panel-zeile {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
 }
-#schnitt-regler {
+.panel input[type='range'] {
   flex: 1;
   min-width: 0;
   accent-color: #ff7a1a;
 }
-#schnitt-wert {
+#schnitt-wert,
+#explosion-wert {
   min-width: 70px;
   text-align: right;
 }
-#messen-hinweis {
+#messen-hinweis,
+.hinweis {
   color: #b5b5bd;
 }
 
@@ -197,6 +228,7 @@ body.ziehen-aktiv::after {
 }
 
 select,
+input[type='number'],
 button {
   font: inherit;
   color: inherit;
@@ -208,8 +240,19 @@ button {
   cursor: pointer;
 }
 
+input[type='number'] {
+  width: 70px;
+  cursor: text;
+}
+input:disabled {
+  opacity: 0.5;
+}
+
 /* Schmaler Bildschirm (Handy): Teileliste nach oben schieben, damit die Panels unten Platz haben */
 @media (max-width: 700px) {
+  #panels {
+    max-height: 40vh; /* Modell bleibt sichtbar, mehrere Panels scrollen */
+  }
   body.werkzeug-offen #teileliste {
     bottom: auto;
     top: 150px;

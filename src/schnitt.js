@@ -36,6 +36,7 @@ export function erstelleSchnitt({ szene, kamera, renderer, steuerung, panel }) {
   let aktiv = false;
   let modell = null;
   let seite = 1; // -1 = andere Seite entfernen
+  let position = 0; // Lage der Ebene, gemessen entlang "richtung"
   let version = 0; // zählt bei jeder Änderung hoch, damit messen.js Bescheid weiß
   const kiste = new THREE.Box3();
   const richtung = new THREE.Vector3(); // in diese Richtung schiebt der Regler die Ebene
@@ -58,12 +59,15 @@ export function erstelleSchnitt({ szene, kamera, renderer, steuerung, panel }) {
   griffRinge.addEventListener('objectChange', () => {
     berechneRichtung();
     // Die Ebene dreht sich um den Griff, also geht sie weiterhin durch dessen Position
-    regler.value = griff.position.dot(richtung) - bereich.min;
+    position = griff.position.dot(richtung);
     berechneEbene();
   });
 
   // --- Bedienelemente ---
-  regler.addEventListener('input', berechneEbene);
+  regler.addEventListener('input', () => {
+    position = bereich.min + Number(regler.value);
+    berechneEbene();
+  });
   achsenWahl.addEventListener('change', stelleMittig);
   tauschen.addEventListener('click', () => {
     seite = -seite;
@@ -76,7 +80,7 @@ export function erstelleSchnitt({ szene, kamera, renderer, steuerung, panel }) {
     griff.quaternion.identity(); // Drehung zurücksetzen
     kiste.getCenter(griff.position);
     berechneRichtung();
-    regler.value = (bereich.max - bereich.min) / 2;
+    position = (bereich.min + bereich.max) / 2;
     berechneEbene();
   }
 
@@ -96,10 +100,10 @@ export function erstelleSchnitt({ szene, kamera, renderer, steuerung, panel }) {
     regler.max = bereich.max - bereich.min;
   }
 
-  /** Aus dem Reglerwert die eigentliche Schnittebene berechnen. */
+  /** Aus Richtung und Position die eigentliche Schnittebene berechnen. */
   function berechneEbene() {
-    const wert = Number(regler.value);
-    const position = bereich.min + wert;
+    const wert = position - bereich.min;
+    regler.value = wert;
     anzeige.textContent = `${wert.toFixed(1).replace('.', ',')} mm`;
 
     // Griff auf die Ebene nachziehen
@@ -110,8 +114,10 @@ export function erstelleSchnitt({ szene, kamera, renderer, steuerung, panel }) {
     ebene.normal.copy(richtung).multiplyScalar(-weg);
     ebene.constant = weg * position;
 
-    // Die Deckel (gefüllte Schnittflächen) auf die Ebene legen
+    // Die Deckel (gefüllte Schnittflächen) auf die Ebene legen, groß genug für das ganze Modell
+    const groesse = kiste.getSize(new THREE.Vector3()).length() * 3 + 10;
     for (const { deckel } of flaechen) {
+      deckel.scale.setScalar(groesse);
       deckel.position.copy(griff.position);
       deckel.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), ebene.normal);
     }
@@ -146,12 +152,10 @@ export function erstelleSchnitt({ szene, kamera, renderer, steuerung, panel }) {
     gruppe.clear();
 
     modell = neuesModell;
-    modell.updateMatrixWorld(true);
-    kiste.setFromObject(modell);
-    const groesse = kiste.getSize(new THREE.Vector3()).length() * 2 + 10; // deckt jeden Schnitt ab
+    messeKiste();
 
     modell.children.forEach((teil, nummer) => {
-      const eintrag = baueSchnittflaeche(teil, nummer, groesse);
+      const eintrag = baueSchnittflaeche(teil, nummer);
       flaechen.push(eintrag);
       gruppe.add(...eintrag.schablonen, eintrag.deckel);
     });
@@ -161,8 +165,16 @@ export function erstelleSchnitt({ szene, kamera, renderer, steuerung, panel }) {
     setzeAktiv(aktiv);
   }
 
+  /** Kiste um alle sichtbaren Teile, so wie sie gerade stehen. */
+  function messeKiste() {
+    modell.updateMatrixWorld(true);
+    const neu = new THREE.Box3();
+    for (const teil of modell.children) if (teil.visible) neu.expandByObject(teil);
+    if (!neu.isEmpty()) kiste.copy(neu); // alles ausgeblendet: alte Kiste behalten
+  }
+
   /** Schablone und Deckel für ein einzelnes Teil. */
-  function baueSchnittflaeche(teil, nummer, groesse) {
+  function baueSchnittflaeche(teil, nummer) {
     const schablone = (welcheSeite, zaehlen) => {
       const mesh = new THREE.Mesh(
         teil.geometry,
@@ -185,7 +197,7 @@ export function erstelleSchnitt({ szene, kamera, renderer, steuerung, panel }) {
     };
 
     const deckel = new THREE.Mesh(
-      new THREE.PlaneGeometry(groesse, groesse),
+      new THREE.PlaneGeometry(1, 1), // wird in berechneEbene passend vergrößert
       new THREE.MeshBasicMaterial({
         // etwas heller als das Teil, damit der Schnitt gut zu erkennen ist
         color: hellerAls(teil.material.color),
@@ -214,6 +226,12 @@ export function erstelleSchnitt({ szene, kamera, renderer, steuerung, panel }) {
   return {
     setzeModell,
     setzeAktiv,
+    /** Teile wurden bewegt oder ausgeblendet: Regler anpassen, die Ebene selbst bleibt, wo sie ist. */
+    passeBereichAn() {
+      messeKiste();
+      berechneRichtung();
+      berechneEbene();
+    },
     /** In jeder Animationsrunde: ausgeblendete Teile bekommen auch keine Schnittfläche. */
     aktualisiere() {
       if (!aktiv) return;

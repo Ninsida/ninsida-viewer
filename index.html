@@ -23,6 +23,7 @@
       <button id="datei-knopf" class="haupt" type="button">Datei öffnen</button>
       <button id="schnitt-knopf" type="button" aria-pressed="false">Schnitt</button>
       <button id="messen-knopf" type="button" aria-pressed="false">Messen</button>
+      <button id="explosion-knopf" type="button" aria-pressed="false">Explosion</button>
       <span id="masse" title="Außenmaße der sichtbaren Teile"></span>
       <span id="status">… oder STL/3MF ins Fenster ziehen (auch mehrere)</span>
     </div>
@@ -60,6 +61,52 @@
           <button id="messen-loeschen" type="button">Löschen</button>
         </div>
         <div id="messen-hinweis"></div>
+      </div>
+
+      <div id="explosion-panel" class="panel" hidden>
+        <div class="hinweis nur-bei-einem">
+          Dieses Modell hat nur ein Teil. Lade mehrere Dateien zusammen.
+        </div>
+        <div class="panel-zeile nur-bei-mehreren">
+          <label>
+            Art
+            <select id="explosion-art">
+              <option value="strahlen">Strahlenförmig</option>
+              <option value="z">Höhe (Z)</option>
+              <option value="x">Breite (X)</option>
+              <option value="y">Tiefe (Y)</option>
+              <option value="schnitt" hidden>Senkrecht zum Schnitt</option>
+            </select>
+          </label>
+          <button id="explosion-abspielen" type="button">Auseinander</button>
+        </div>
+        <div class="panel-zeile nur-bei-mehreren">
+          <input id="explosion-regler" type="range" min="0" max="100" step="1" value="0" aria-label="Wie weit auseinander" />
+          <output id="explosion-wert"></output>
+        </div>
+        <details class="nur-bei-mehreren">
+          <summary>Einzelnes Teil anpassen</summary>
+          <label class="panel-zeile">Teil <select id="explosion-teil"></select></label>
+          <label class="panel-zeile">
+            Richtung
+            <select id="explosion-richtung">
+              <option value="auto">Automatisch</option>
+              <option value="oben">Nach oben</option>
+              <option value="unten">Nach unten</option>
+              <option value="links">Nach links</option>
+              <option value="rechts">Nach rechts</option>
+              <option value="vorne">Nach vorne</option>
+              <option value="hinten">Nach hinten</option>
+            </select>
+          </label>
+          <label class="panel-zeile">
+            Weg bei 100 % (mm)
+            <input id="explosion-weg" type="number" min="0" step="5" />
+          </label>
+        </details>
+        <div class="panel-zeile nur-bei-mehreren">
+          <button id="explosion-einpassen" type="button">Ins Bild einpassen</button>
+        </div>
       </div>
     </div>
 

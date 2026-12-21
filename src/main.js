@@ -14,6 +14,7 @@ import { erstelleBaugruppe, entferneBaugruppe } from './baugruppe.js';
 import { zeigeTeileliste } from './teileliste.js';
 import { erstelleSchnitt } from './schnitt.js';
 import { erstelleMessen } from './messen.js';
+import { erstelleExplosion } from './explosion.js';
 import { aussenmasse } from './masse.js';
 
 // Das HTML-Element, in das die 3D-Szene gezeichnet wird
@@ -31,7 +32,7 @@ const steuerung = erstelleSteuerung(kamera, renderer.domElement);
 const druckbett = erstelleDruckbett(szene);
 const bettWahl = erstelleBettWahl(document.querySelector('#bett-auswahl'), druckbett);
 
-// Werkzeuge: Schnitt und Messen
+// Werkzeuge: Schnitt, Messen und Explosion
 const schnitt = erstelleSchnitt({
   szene,
   kamera,
@@ -47,8 +48,19 @@ const messen = erstelleMessen({
   panel: document.querySelector('#messen-panel'),
   beschriftungen: document.querySelector('#beschriftungen'),
 });
+const explosion = erstelleExplosion({
+  panel: document.querySelector('#explosion-panel'),
+  beiBewegung(stand) {
+    schnitt.passeBereichAn();
+    messen.setzeStand(stand);
+  },
+});
+document.querySelector('#explosion-einpassen').addEventListener('click', () => {
+  kameraAufObjekt(kamera, steuerung, aktuellesModell, true);
+});
 verbindeKnopf('#schnitt-knopf', schnitt);
 verbindeKnopf('#messen-knopf', messen);
+verbindeKnopf('#explosion-knopf', explosion);
 
 // Zu Beginn den Testwürfel (30 mm) zeigen
 let aktuellesModell = null;
@@ -104,7 +116,11 @@ function zeigeModell(teile) {
 
   schnitt.setzeModell(aktuellesModell);
   messen.setzeModell(aktuellesModell);
-  zeigeTeileliste(teileliste, aktuellesModell, zeigeMasse);
+  explosion.setzeModell(aktuellesModell);
+  zeigeTeileliste(teileliste, aktuellesModell, () => {
+    zeigeMasse();
+    schnitt.passeBereichAn();
+  });
   zeigeMasse();
 }
 
@@ -120,6 +136,8 @@ function verbindeKnopf(auswahl, werkzeug) {
     const an = knopf.getAttribute('aria-pressed') !== 'true';
     knopf.setAttribute('aria-pressed', String(an));
     werkzeug.setzeAktiv(an);
+    // Auf schmalen Bildschirmen scrollen die Panels: das gerade geöffnete zeigen
+    if (an) document.querySelector(auswahl.replace('-knopf', '-panel')).scrollIntoView({ block: 'nearest' });
     // Merker für style.css: Auf dem Handy rutscht dann die Teileliste nach oben
     const offen = document.querySelector('#werkzeugleiste [aria-pressed="true"]') !== null;
     document.body.classList.toggle('werkzeug-offen', offen);
@@ -135,6 +153,7 @@ function zeigeStatus(text, istFehler = false) {
 // ANIMATIONSSCHLEIFE: Der Browser ruft diese Funktion etwa 60-mal pro Sekunde auf.
 renderer.setAnimationLoop(() => {
   steuerung.update(); // nötig für das sanfte Auslaufen (Damping)
+  explosion.aktualisiere();
   schnitt.aktualisiere();
   messen.aktualisiere();
   renderer.render(szene, kamera);

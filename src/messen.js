@@ -31,7 +31,8 @@ export function erstelleMessen({ szene, kamera, renderer, schnitt, panel, beschr
   let aktiv = false;
   let modell = null;
   let ersterPunkt = null; // beim Punkt-zu-Punkt-Messen: der schon gesetzte Punkt
-  const messungen = []; // fertige Messungen: { linie, text, mitte }
+  let stand = 'zusammen'; // Stellung der Explosionsansicht (siehe explosion.js)
+  const messungen = []; // fertige Messungen: { linie, feld, mitte, stand }
   const kantenSpeicher = new Map(); // Teil → Kanten (nur einmal berechnen)
   const konturSpeicher = new Map(); // Teil → Rand der Schnittfläche
 
@@ -296,7 +297,7 @@ export function erstelleMessen({ szene, kamera, renderer, schnitt, panel, beschr
     feld.textContent = text;
     beschriftungen.appendChild(feld);
 
-    messungen.push({ linie, feld, mitte: a.clone().lerp(b, 0.5) });
+    messungen.push({ linie, feld, mitte: a.clone().lerp(b, 0.5), stand });
   }
 
   function loescheAlle() {
@@ -344,9 +345,29 @@ export function erstelleMessen({ szene, kamera, renderer, schnitt, panel, beschr
       beginneNeu(); // fertige Messungen bleiben stehen, bis man sie löscht
       if (an) bereiteVor();
     },
+    /**
+     * Die Teile stehen jetzt anders (Explosionsansicht). Eine Messung stimmt nur in der Stellung,
+     * in der sie gemacht wurde. Sonst wird sie ausgeblendet und kommt danach wieder.
+     */
+    setzeStand(neuerStand) {
+      if (neuerStand === stand) return;
+      stand = neuerStand;
+      beginneNeu();
+      let versteckt = 0;
+      for (const messung of messungen) {
+        const passt = messung.stand === stand;
+        messung.linie.visible = passt;
+        messung.feld.hidden = !passt;
+        if (!passt) versteckt++;
+      }
+      if (versteckt > 0) {
+        hinweis.textContent += ` (Ausgeblendet, weil die Teile jetzt anders stehen: ${versteckt})`;
+      }
+    },
     /** In jeder Animationsrunde: Zahlen an die richtige Stelle auf dem Bildschirm schieben. */
     aktualisiere() {
-      for (const { feld, mitte } of messungen) {
+      for (const { feld, mitte, stand: seinStand } of messungen) {
+        if (seinStand !== stand) continue; // gerade ausgeblendet
         const p = mitte.clone().project(kamera); // 3D-Punkt → Bildschirm (-1 bis +1)
         feld.hidden = p.z > 1; // hinter der Kamera
         const x = ((p.x + 1) / 2) * canvas.clientWidth;

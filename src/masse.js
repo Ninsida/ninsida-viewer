@@ -11,10 +11,12 @@ export function inMm(zahl, stellen = 1) {
  * Text wie "285,0 × 285,0 × 148,1 mm" (Breite × Tiefe × Höhe), nur für sichtbare Teile.
  */
 export function aussenmasse(modell) {
-  modell.updateMatrixWorld(true);
   const gesamt = new THREE.Box3(); // wächst mit jedem Teil, bis alles hineinpasst
   for (const teil of modell.children) {
-    if (teil.visible) gesamt.expandByObject(teil);
+    if (!teil.visible) continue;
+    // Kiste der Geometrie ohne Verschiebung: Die Explosionsansicht verändert die Maße also nicht
+    if (!teil.geometry.boundingBox) teil.geometry.computeBoundingBox();
+    gesamt.union(teil.geometry.boundingBox);
   }
   if (gesamt.isEmpty()) return '';
 
