@@ -129,8 +129,9 @@ body {
   accent-color: #ff7a1a;
 }
 #schnitt-wert,
-#explosion-wert {
-  min-width: 70px;
+#explosion-wert,
+#licht-panel output {
+  min-width: 60px;
   text-align: right;
 }
 #messen-hinweis,
@@ -246,6 +247,20 @@ button {
 input[type='number'] {
   width: 70px;
   cursor: text;
+}
+#licht-panel label {
+  white-space: nowrap;
+}
+#licht-panel button {
+  margin-left: 0;
+}
+#licht-art {
+  flex: 1;
+  min-width: 0;
+}
+#licht-panel input[type='number'] {
+  width: 58px;
+  margin-left: 4px;
 }
 #druck-panel input[type='number'] {
   width: 56px;

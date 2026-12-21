@@ -19,7 +19,7 @@ export function erstelleSzene(container) {
     45,
     container.clientWidth / container.clientHeight,
     1,
-    5000,
+    12000,
   );
   kamera.position.set(60, 50, 80); // etwas schräg von oben vorne
   kamera.lookAt(0, 0, 0); // Blick auf die Mitte
@@ -51,5 +51,5 @@ export function erstelleSzene(container) {
     renderer.setSize(container.clientWidth, container.clientHeight);
   });
 
-  return { szene, kamera, renderer };
+  return { szene, kamera, renderer, tageslicht: [umgebungslicht, sonne] };
 }

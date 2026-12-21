@@ -18,7 +18,7 @@ const HINWEISE = {
   flaechen: 'Klick auf eine Fläche. Gemessen wird senkrecht bis zur Fläche gegenüber.',
 };
 
-export function erstelleMessen({ szene, kamera, renderer, schnitt, panel, beschriftungen }) {
+export function erstelleMessen({ szene, kamera, renderer, schnitt, panel, beschriftungen, griffBelegt }) {
   const canvas = renderer.domElement;
   const artWahl = panel.querySelector('#messen-art');
   const hinweis = panel.querySelector('#messen-hinweis');
@@ -42,7 +42,7 @@ export function erstelleMessen({ szene, kamera, renderer, schnitt, panel, beschr
   // --- Maus und Touch ---
   let gedrueckt = null;
   canvas.addEventListener('pointerdown', (e) => {
-    gedrueckt = schnitt.griffBelegt() || e.button !== 0 ? null : { x: e.clientX, y: e.clientY };
+    gedrueckt = griffBelegt() || e.button !== 0 ? null : { x: e.clientX, y: e.clientY };
   });
   canvas.addEventListener('pointerup', (e) => {
     if (!aktiv || !gedrueckt) return;
@@ -130,7 +130,7 @@ export function erstelleMessen({ szene, kamera, renderer, schnitt, panel, beschr
 
   // --- Was liegt unter dem Mauszeiger? ---
   function findeTreffer(e) {
-    if (schnitt.griffBelegt()) return null;
+    if (griffBelegt()) return null;
     const rahmen = canvas.getBoundingClientRect();
     // Mausposition in den Bereich -1 bis +1 umrechnen, so erwartet es Three.js
     const maus = new THREE.Vector2(

@@ -25,6 +25,7 @@
       <button id="messen-knopf" type="button" aria-pressed="false">Messen</button>
       <button id="explosion-knopf" type="button" aria-pressed="false">Explosion</button>
       <button id="druck-knopf" type="button" aria-pressed="false">Druck</button>
+      <button id="licht-knopf" type="button" aria-pressed="false">Licht</button>
       <span id="masse" title="Außenmaße der sichtbaren Teile"></span>
       <span id="status">… oder STL/3MF ins Fenster ziehen (auch mehrere)</span>
     </div>
@@ -116,6 +117,43 @@
           </label>
         </div>
         <div id="druck-hinweis" class="hinweis"></div>
+      </div>
+
+      <div id="licht-panel" class="panel" hidden>
+        <div class="panel-zeile">
+          <label for="licht-raum">Raumlicht</label>
+          <input id="licht-raum" type="range" min="0" max="100" step="1" value="6" />
+          <output id="licht-raum-wert"></output>
+        </div>
+        <div class="panel-zeile">
+          <select id="licht-quelle" aria-label="Lichtquelle"></select>
+          <select id="licht-art" aria-label="Leuchtmittel"></select>
+          <span>
+            <button id="licht-neu" type="button" title="Lichtquelle hinzufügen">+</button>
+            <button id="licht-weg" type="button" title="Lichtquelle entfernen">−</button>
+          </span>
+        </div>
+        <div class="panel-zeile">
+          <label for="licht-kelvin">Farbe</label>
+          <input id="licht-kelvin" type="range" min="1800" max="6500" step="100" />
+          <output id="licht-kelvin-wert"></output>
+        </div>
+        <div class="panel-zeile">
+          <label for="licht-lumen">Helligkeit</label>
+          <input id="licht-lumen" type="range" min="5" max="1600" step="5" />
+          <output id="licht-lumen-wert"></output>
+        </div>
+        <div class="panel-zeile">
+          <label>X <input id="licht-x" type="number" step="5" /></label>
+          <label>Y <input id="licht-y" type="number" step="5" /></label>
+          <label>Höhe <input id="licht-z" type="number" step="5" /></label>
+        </div>
+        <div class="panel-zeile">
+          <label><input id="licht-griff" type="checkbox" checked /> Pfeile zeigen</label>
+          <button id="licht-vorschlag" type="button">Vorschlag</button>
+        </div>
+        <div id="licht-rechnet" class="hinweis" hidden>Berechne, wie das Licht durchs Filament scheint …</div>
+        <div id="licht-hinweis" class="hinweis"></div>
       </div>
 
       <div id="explosion-panel" class="panel" hidden>

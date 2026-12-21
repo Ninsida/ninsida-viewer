@@ -55,10 +55,18 @@ export function erstelleDruckbett(szene, startBett = 'a1mini') {
     );
     rand.rotation.x = -Math.PI / 2;
     gruppe.add(rand);
+
+    // Dunkle Farben des Betts nicht vom Tone Mapping (siehe szene.js) verändern lassen
+    for (const teil of gruppe.children) teil.material.toneMapped = false;
   }
 
   baue(startBett);
-  return { wechsle: baue };
+  return {
+    wechsle: baue,
+    setzeSichtbar(an) {
+      gruppe.visible = an;
+    },
+  };
 }
 
 /**

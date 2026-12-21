@@ -142,7 +142,8 @@ const PIXEL_GLUEHEN = /* glsl */ `
     float winkel = dot(nonPerturbedNormal, zurLampe) / sqrt(abstand2);
     float dahinter = 1.0 - smoothstep(-0.15, 0.05, winkel);
     float durchgelassen = exp(-vLichtweg[i]); // je mehr Material, desto dunkler
-    totalEmissiveRadiance += diffuseColor.rgb * lampenLicht[i] / abstand2
+    // Hoch 0,6: Dünnes Filament färbt das Licht schwächer, als die Rolle aussieht
+    totalEmissiveRadiance += pow(diffuseColor.rgb, vec3(0.6)) * lampenLicht[i] / abstand2
       * dahinter * (0.4 + 0.6 * abs(winkel)) * durchgelassen;
   }
 `;

@@ -30,8 +30,16 @@ Privater Web-Viewer, um eigene 3D-Druck-Modelle (Bambu-3MF, STL, KI-Modelle) vor
 ## Lernstand
 _Wird am Ende jeder Phase aktualisiert._
 
-- **Aktuelle Phase:** 5 – Filament, Lampenlicht und Druckansicht (angefangen: Vasenmodus-Schalter ist fertig)
-- **Dateien neu in Phase 5:** `src/vasenmodus.js` (massives Teil → Hülle), `src/druck.js` (Panel „Druck“, hier kommen Filament und Schichthöhe dazu)
+- **Aktuelle Phase:** 5 – Filament, Lampenlicht und Druckansicht ✅ abgeschlossen. Nächste: Phase 6 – Druckcheck
+- **Phase 5 gelernt:**
+  - Material: Farbe, Rauheit, Glanz (`MeshPhysicalMaterial`); Shader: kleines Programm pro Pixel, malt die Schichtlinien
+  - Tone Mapping: zu helles Licht sanft in den darstellbaren Bereich drücken, wie eine Kamera
+  - Punktlicht und Shadow Map: Was die Lampe nicht „sieht“, liegt im Schatten; so entstehen die Wandmuster
+  - Lichtweg: Millimeter Filament × Dichte zwischen Lampe und Punkt, daraus folgt das Glühen (`lichtweg.js`)
+  - TransformControls: Pfeile zum Verschieben der Lampe
+- **Dateien neu in Phase 5:** `src/vasenmodus.js`, `src/druck.js` (Panel „Druck“), `src/filament.js`, `src/druck-material.js` (Shader), `src/lampe.js` (Panel „Licht“), `src/lichtweg.js`, `src/raum.js`, `src/speicher.js` (localStorage), `src/bvh.js`
+- **Bekannt:** Lampenlicht ist eine Annäherung, Dichte und Streuung der Filamente sind Schätzwerte (ARTEN in `filament.js`, STREUUNG in `lichtweg.js`). Bei verdecktem Browserfenster rechnet und zeichnet der Browser gebremst.
+- **Für Phase 6 offen:** Mindest-Wandstärke und Passungsspiel (Frage in PLAN.md). Messwerkzeug „Fläche zu Fläche“ und `verfolge` in `lichtweg.js` sind Vorlagen für die Wandstärke.
 - **Phase 4:** ✅ abgeschlossen
 - **Phase 4 gelernt:**
   - Vektor: Pfeil mit Richtung und Länge; jedes Teil hat einen als Weg bei 100 %, der Regler bestimmt den Anteil
@@ -39,7 +47,6 @@ _Wird am Ende jeder Phase aktualisiert._
   - Animation: in jedem Bild ein Stück weiter, mit sanftem Anfahren und Abbremsen
   - CSG (three-bvh-csg): mit Körpern rechnen, „Modell UND Quader“ und „Modell MINUS Quader“ ergeben zwei Stücke
 - **Dateien neu in Phase 4:** `src/explosion.js`, `src/zerlegen.js`
-- **Offen für Phase 5:** Filamentliste (Frage in PLAN.md). Lichtquelle zum Start: E27, LED A60, warmweiß (LUMO)
 - **Noch offen:** Richtung/Weg pro Teil dauerhaft speichern kommt mit der Datenbank in Phase 7 (Feld `teile`)
 - **Bekannt:** Modelle mit Löchern oder überlappenden Körpern lassen sich nicht überall zerlegen (Meldung im Viewer). Sehr feine Modelle (über 200.000 Dreiecke) brauchen beim Zerlegen einige Sekunden.
 - **Phase 3 gelernt:**

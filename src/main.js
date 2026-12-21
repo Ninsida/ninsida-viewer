@@ -16,9 +16,12 @@ import { erstelleSchnitt } from './schnitt.js';
 import { erstelleMessen } from './messen.js';
 import { erstelleExplosion } from './explosion.js';
 import { erstelleDruck } from './druck.js';
+import { erstelleLampe } from './lampe.js';
 import { bereiteSpiegelungVor } from './druck-material.js';
 import { zerlegeModell } from './zerlegen.js';
 import { aussenmasse } from './masse.js';
+
+const LUFT_IM_RAUM = 1.9; // Beim Lampenlicht weiter weg, damit man Wände und Schatten sieht
 
 // Das HTML-Element, in das die 3D-Szene gezeichnet wird
 const container = document.querySelector('#viewer');
@@ -26,7 +29,7 @@ const status = document.querySelector('#status');
 const teileliste = document.querySelector('#teileliste');
 
 // Viewer-Kern aufbauen
-const { szene, kamera, renderer } = erstelleSzene(container);
+const { szene, kamera, renderer, tageslicht } = erstelleSzene(container);
 bereiteSpiegelungVor(renderer);
 
 // Maus- und Touch-Steuerung für die Kamera
@@ -36,7 +39,7 @@ const steuerung = erstelleSteuerung(kamera, renderer.domElement);
 const druckbett = erstelleDruckbett(szene);
 const bettWahl = erstelleBettWahl(document.querySelector('#bett-auswahl'), druckbett);
 
-// Werkzeuge: Schnitt, Messen und Explosion
+// Werkzeuge: Schnitt, Messen, Explosion, Druck und Licht
 const schnitt = erstelleSchnitt({
   szene,
   kamera,
@@ -51,12 +54,15 @@ const messen = erstelleMessen({
   schnitt,
   panel: document.querySelector('#messen-panel'),
   beschriftungen: document.querySelector('#beschriftungen'),
+  // Wer gerade an einem Griff zieht, will nicht messen
+  griffBelegt: () => schnitt.griffBelegt() || lampe.griffBelegt(),
 });
 const explosion = erstelleExplosion({
   panel: document.querySelector('#explosion-panel'),
   beiBewegung(stand) {
     schnitt.passeBereichAn();
     messen.setzeStand(stand);
+    lampe.teileGeaendert();
   },
 });
 document.querySelector('#explosion-einpassen').addEventListener('click', () => {
@@ -70,16 +76,35 @@ const druck = erstelleDruck({
     teil.geometry.dispose();
     teil.geometry = geometrie;
     messen.formGeaendert(teil);
+    aktuellesModell.updateMatrixWorld(true);
+    lampe.formGeaendert();
   },
   beiMaterial() {
-    schnitt.farbenGeaendert();
     faerbePunkte(teileliste, aktuellesModell);
+    lampe.materialGeaendert(); // passt auch die Schnittflächen an (beiRaumlicht)
   },
+});
+const lampe = erstelleLampe({
+  szene,
+  kamera,
+  renderer,
+  steuerung,
+  tageslicht,
+  panel: document.querySelector('#licht-panel'),
+  beiSchalten(an) {
+    druckbett.setzeSichtbar(!an); // im Raum steht die Lampe auf dem Boden, nicht auf dem Druckbett
+    druck.erzwingeGedruckt(an);
+    // Im Raum etwas zurücktreten, damit man die Wände sieht, und nicht unter den Boden schauen
+    steuerung.maxPolarAngle = Math.PI * (an ? 0.5 : 0.95);
+    kameraAufObjekt(kamera, steuerung, aktuellesModell, true, an ? LUFT_IM_RAUM : 1.2);
+  },
+  beiRaumlicht: (helligkeit) => schnitt.farbenGeaendert(helligkeit),
 });
 const schalteSchnitt = verbindeKnopf('#schnitt-knopf', schnitt);
 verbindeKnopf('#messen-knopf', messen);
 const schalteExplosion = verbindeKnopf('#explosion-knopf', explosion);
 verbindeKnopf('#druck-knopf', druck);
+verbindeKnopf('#licht-knopf', lampe);
 
 // Zerlegen: Teile an der Schnittebene trennen. Der Stand davor wird für "rückgängig" gemerkt.
 const originalKnopf = document.querySelector('#original-knopf');
@@ -93,6 +118,7 @@ originalKnopf.addEventListener('click', () => {
 // Zu Beginn den Testwürfel (30 mm) zeigen
 let aktuellesModell = null;
 let aktuelleTeile = []; // die Liste, aus der das Modell gebaut ist
+let modellName = 'testwuerfel'; // Namen der geladenen Teile, zum Merken der Lampenposition
 zeigeModell(stelleAufrecht([erstelleWuerfel(30)]));
 
 // Wenn Dateien kommen (per Ziehen oder Knopf): alle lesen und zu einer Baugruppe zusammenfügen
@@ -129,6 +155,7 @@ erstelleDateiEingang(document.querySelector('#datei-knopf'), async (dateien) => 
     return;
   }
 
+  modellName = alleTeile.map((teil) => teil.name).sort().join('+').slice(0, 200);
   fruehereTeile.length = 0; // neues Modell: Es gibt nichts mehr rückgängig zu machen
   zeigeModell(stelleAufrecht(alleTeile));
 
@@ -144,7 +171,9 @@ function zeigeModell(teile, ansichtBehalten = false) {
   aktuelleTeile = teile;
   aktuellesModell = erstelleBaugruppe(teile);
   szene.add(aktuellesModell);
-  if (!ansichtBehalten) kameraAufObjekt(kamera, steuerung, aktuellesModell);
+  if (!ansichtBehalten) {
+    kameraAufObjekt(kamera, steuerung, aktuellesModell, false, lampe.istAktiv() ? LUFT_IM_RAUM : 1.2);
+  }
   originalKnopf.hidden = fruehereTeile.length === 0;
 
   schnitt.setzeModell(aktuellesModell);
@@ -153,8 +182,10 @@ function zeigeModell(teile, ansichtBehalten = false) {
   zeigeTeileliste(teileliste, aktuellesModell, () => {
     zeigeMasse();
     schnitt.passeBereichAn();
+    lampe.teileGeaendert();
   });
   druck.setzeModell(aktuellesModell, teile);
+  lampe.setzeModell(aktuellesModell, modellName);
   zeigeMasse();
 }
 
@@ -214,6 +245,7 @@ renderer.setAnimationLoop(() => {
   explosion.aktualisiere();
   schnitt.aktualisiere();
   messen.aktualisiere();
+  lampe.aktualisiere();
   renderer.render(szene, kamera);
 });
 

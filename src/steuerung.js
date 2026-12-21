@@ -21,8 +21,9 @@ export function erstelleSteuerung(kamera, canvas) {
 /**
  * Richtet die Kamera so aus, dass das ganze Objekt gut ins Bild passt.
  * Mit blickBehalten = true bleibt die Blickrichtung, nur Abstand und Mitte ändern sich.
+ * luft = wie viel Platz drumherum (1,2 = 20 % mehr als nötig).
  */
-export function kameraAufObjekt(kamera, steuerung, objekt, blickBehalten = false) {
+export function kameraAufObjekt(kamera, steuerung, objekt, blickBehalten = false, luft = 1.2) {
   // Eine unsichtbare Kugel um das Objekt bestimmt seinen Mittelpunkt und seine Größe
   const kiste = new THREE.Box3().setFromObject(objekt);
   const kugel = kiste.getBoundingSphere(new THREE.Sphere());
@@ -33,7 +34,7 @@ export function kameraAufObjekt(kamera, steuerung, objekt, blickBehalten = false
   const senkrecht = THREE.MathUtils.degToRad(kamera.fov);
   const waagerecht = 2 * Math.atan(Math.tan(senkrecht / 2) * kamera.aspect);
   const blickwinkel = Math.min(senkrecht, waagerecht);
-  const abstand = (kugel.radius / Math.sin(blickwinkel / 2)) * 1.2;
+  const abstand = (kugel.radius / Math.sin(blickwinkel / 2)) * luft;
 
   // Kamera schräg von vorne oben auf den Mittelpunkt richten (oder von da, wo sie gerade ist)
   const richtung = blickBehalten

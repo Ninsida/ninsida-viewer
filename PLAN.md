@@ -197,8 +197,8 @@ Das größte Risiko ist das Bambu-3MF-Format. Deshalb kommt es schon in Phase 2 
 ## Offene Fragen
 
 - [ ] Welches Handy nutzt du für AR, iPhone oder Android?
-- [ ] Welche Lichtquellen kommen in deinen Lampen vor: E27- oder E14-Birne, LED-Streifen, LED-Kerze, mehrere pro Lampe? (Bekannt aus der LUMO-Datei: E27, LED A60, max. 7 W, warmweiß)
-- [ ] Welche Filamente hast du da (Hersteller, Farbe, Matt/Silk/transluzent)? Daraus wird die Filamentliste.
+- [ ] Welche Lichtquellen kommen in deinen Lampen vor: E27- oder E14-Birne, LED-Streifen, LED-Kerze, mehrere pro Lampe? (Bekannt aus der LUMO-Datei: E27, LED A60, max. 7 W, warmweiß. Im Viewer wählbar: E27, E14, LED-Modul, LED-Kerze, bis zu 4 gleichzeitig)
+- [ ] Welche Filamente hast du da (Hersteller, Farbe, Matt/Silk/transluzent)? Daraus wird die Filamentliste. (Eigene Rollen trägst du im Panel „Druck“ ein)
 - [ ] Ab welcher Wandstärke und welchem Passungsspiel sind deine Drucke bisher gut geworden? Das werden die Startwerte im Druckcheck.
 - [ ] Hosting endgültig: Start mit Supabase wie empfohlen, oder gleich Cloudflare?
 - [x] Name für den Viewer (z. B. für Repo und Tab-Titel)? → **ninsida-viewer**
