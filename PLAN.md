@@ -122,6 +122,13 @@ Alle Funktionen hängen an einem gemeinsamen Viewer-Kern und werden als eigene M
 - Eigene Farben per Farbcode, zum Beispiel deine echten Filamentrollen als Liste
 - Farbe pro Teil zuweisen, Mehrfarben-Teile aus der 3MF werden übernommen, wo möglich
 
+### Druckansicht (so sieht es ungefähr gedruckt aus)
+_Ergänzt am 21.12.2026 auf Wunsch._
+- Umschalter zwischen „Modell“ (glatt) und „Gedruckt“
+- Sichtbare Schichtlinien mit wählbarer Schichthöhe (z. B. 0,08 bis 0,28 mm), waagerecht zur Druckrichtung
+- Glanz und Farbe passend zum Filament (Matt, Silk, Transluzent, PETG)
+- Ist eine Annäherung: Naht, Stützreste, Fäden und Füllung hängen vom Slicer ab und werden nicht berechnet
+
 ### Druckcheck
 - **Überhänge:** Flächen, die steiler als ein Grenzwinkel überhängen, werden rot eingefärbt. Der Grenzwinkel ist einstellbar (üblich sind 45°), die Druckrichtung drehbar.
 - **Wandstärke:** Eine Farbkarte zeigt dünne Stellen unter einem einstellbaren Mindestwert. Bei Lampen ist sie zugleich eine Vorschau, wo mehr Licht durchkommt.
@@ -154,6 +161,7 @@ Neun Phasen, jede endet mit etwas, das du wirklich benutzen kannst. Erst lokal a
 6. **Phase 5 – Filament und Lampenlicht (Echtzeit)**
    - Lernen: Materialien (MeshPhysicalMaterial), Licht und Schatten, Griffe zum Verschieben (TransformControls)
    - Fertig, wenn eine Lampe nachts leuchtet, ihr Muster an die Wand wirft und du die Lichtquelle verschieben kannst
+   - Dazu: Druckansicht mit Schichtlinien (ergänzt am 21.12.2026). Fertig, wenn du zwischen „Modell“ und „Gedruckt“ umschalten kannst
 7. **Phase 6 – Druckcheck**
    - Lernen: Flächennormalen, eigene Einfärbung pro Fläche, Rechenarbeit in einen Web Worker auslagern
    - Fertig, wenn Überhänge, dünne Wände und zu enge Passungen farbig markiert sind
