@@ -39,7 +39,7 @@ _Wird am Ende jeder Phase aktualisiert._
   - TransformControls: Pfeile zum Verschieben der Lampe
 - **Dateien neu in Phase 5:** `src/vasenmodus.js`, `src/druck.js` (Panel „Druck“), `src/filament.js`, `src/druck-material.js` (Shader), `src/lampe.js` (Panel „Licht“), `src/lichtweg.js`, `src/raum.js`, `src/speicher.js` (localStorage), `src/bvh.js`
 - **Bekannt:** Lampenlicht ist eine Annäherung, Dichte und Streuung der Filamente sind Schätzwerte (ARTEN in `filament.js`, STREUUNG in `lichtweg.js`). Bei verdecktem Browserfenster rechnet und zeichnet der Browser gebremst.
-- **Für Phase 6 offen:** Mindest-Wandstärke und Passungsspiel (Frage in PLAN.md). Messwerkzeug „Fläche zu Fläche“ und `verfolge` in `lichtweg.js` sind Vorlagen für die Wandstärke.
+- **Startwerte für Phase 6 (vom Nutzer bestätigt):** Wand mindestens 0,8 mm, Passungsspiel mindestens 0,3 mm, beides einstellbar. Messwerkzeug „Fläche zu Fläche“ und `verfolge` in `lichtweg.js` sind Vorlagen für die Wandstärke.
 - **Phase 4:** ✅ abgeschlossen
 - **Phase 4 gelernt:**
   - Vektor: Pfeil mit Richtung und Länge; jedes Teil hat einen als Weg bei 100 %, der Regler bestimmt den Anteil
