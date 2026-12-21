@@ -29,6 +29,8 @@ export function erstelleSzene(container) {
     antialias: true, // glatte Kanten
     stencil: true, // Schablone, die schnitt.js für die gefüllten Schnittflächen braucht
   });
+  // Tone Mapping: zu helles Licht sanft in den darstellbaren Bereich drücken, wie eine Kamera
+  renderer.toneMapping = THREE.NeutralToneMapping;
   renderer.setPixelRatio(window.devicePixelRatio); // scharf auf Retina-Bildschirmen
   renderer.setSize(container.clientWidth, container.clientHeight);
   container.appendChild(renderer.domElement); // das Zeichenfeld (canvas) in die Seite einfügen

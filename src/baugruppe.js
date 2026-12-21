@@ -1,10 +1,11 @@
 // baugruppe.js – Fasst mehrere Teile zu einem Modell zusammen und stellt es aufs Druckbett.
 //
 // Jedes Teil kommt als { name, geometrie } herein. Wurde es im Viewer zerlegt, bringt es noch
-// farbe, sichtbar und schnittVektor mit (siehe zerlegen.js).
+// farbe, sichtbar und schnittVektor mit (siehe zerlegen.js). Das Panel "Druck" ergänzt filament und vase.
 // Die Teile behalten ihre Lage zueinander – nur die ganze Gruppe wird verschoben.
 
 import * as THREE from 'three';
+import { baueModellMaterial } from './druck-material.js';
 
 // Farben, damit man die Teile auseinanderhalten kann (erste Farbe = Ninsida-Orange)
 const FARBEN = ['#ff7a1a', '#4fa3ff', '#7bd389', '#f2c14e', '#c77dff', '#ff6b8b', '#5ce1e6', '#b0b0b8'];
@@ -35,14 +36,11 @@ export function erstelleBaugruppe(teile) {
       vergeben.push(farbe);
     }
 
-    const material = new THREE.MeshStandardMaterial({
-      color: farbe,
-      roughness: 0.6,
-      side: THREE.DoubleSide, // auch Innenseiten zeichnen, die beim Schnitt sichtbar werden
-    });
-    const mesh = new THREE.Mesh(teil.geometrie, material);
+    const mesh = new THREE.Mesh(teil.geometrie, baueModellMaterial(farbe));
     mesh.name = teil.name;
     mesh.visible = teil.sichtbar ?? true; // ?? = "wenn nichts angegeben ist, dann"
+    mesh.userData.teil = teil; // der Listeneintrag mit Filament, Vasenmodus usw.
+    mesh.userData.farbe = mesh.material.color.clone(); // Teilefarbe, auch wenn gerade Filament gezeigt wird
     mesh.userData.schnittVektor = teil.schnittVektor;
     gruppe.add(mesh);
   });

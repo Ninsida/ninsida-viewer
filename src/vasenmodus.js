@@ -15,9 +15,17 @@ const DUENNSTE_WAND = 0.2; // mm: fast waagerechte Stellen, sonst wäre die Wand
 
 /**
  * Macht aus einer massiven Geometrie eine Hülle.
+ * kopfueber = true: Das Teil wurde auf dem Kopf gedruckt, also liegt die Öffnung unten.
  * Ergebnis: { geometrie } oder { grund: 'warum es nicht geht' }
  */
-export function macheVase(geometrie, wand, boden) {
+export function macheVase(geometrie, wand, boden, kopfueber = false) {
+  if (kopfueber) {
+    // In Drucklage drehen, Hülle bauen, zurückdrehen
+    const ergebnis = macheVase(geometrie.clone().rotateX(Math.PI), wand, boden);
+    ergebnis.geometrie?.rotateX(Math.PI);
+    return ergebnis;
+  }
+
   const netz = verschweisse(geometrie);
   const { punkte, dreiecke } = netz;
   const { min, max } = netz;

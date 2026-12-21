@@ -7,8 +7,9 @@
 //   4. Hast du "Aus" gewählt, bleibt das Bett immer aus.
 
 import { BETTEN } from './druckbett.js';
+import { lies, schreib } from './speicher.js';
 
-const SPEICHER_NAME = 'ninsida-druckbett';
+const SPEICHER_NAME = 'druckbett';
 
 /**
  * Verbindet die Auswahlliste mit dem Druckbett.
@@ -25,7 +26,7 @@ export function erstelleBettWahl(auswahl, druckbett) {
   auswahl.addEventListener('change', () => {
     gemerkt = auswahl.value;
     druckbett.wechsle(gemerkt);
-    merkeWahl(gemerkt);
+    schreib(SPEICHER_NAME, gemerkt);
   });
 
   zeige(gemerkt);
@@ -48,21 +49,7 @@ export function erstelleBettWahl(auswahl, druckbett) {
   };
 }
 
-// localStorage kann gesperrt sein (z. B. privates Fenster). Dann läuft der Viewer ohne Merken weiter.
 function leseGemerkteWahl() {
-  try {
-    const wahl = localStorage.getItem(SPEICHER_NAME);
-    if (wahl === 'aus' || Object.hasOwn(BETTEN, wahl)) return wahl;
-  } catch {
-    // nichts zu tun
-  }
-  return 'a1mini';
-}
-
-function merkeWahl(schluessel) {
-  try {
-    localStorage.setItem(SPEICHER_NAME, schluessel);
-  } catch {
-    // nichts zu tun
-  }
+  const wahl = lies(SPEICHER_NAME, 'a1mini');
+  return wahl === 'aus' || Object.hasOwn(BETTEN, wahl) ? wahl : 'a1mini';
 }

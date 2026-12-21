@@ -4,16 +4,11 @@
 // Fläche zu Fläche: ein Klick, misst senkrecht zur Fläche bis zur gegenüberliegenden Fläche
 //
 // Grundlage ist "Raycasting": Ein Strahl geht von der Kamera durch den Mauszeiger in die Szene.
-// three-mesh-bvh sortiert die Dreiecke vor, damit das auch bei großen Modellen schnell geht.
+// bvh.js sorgt dafür, dass das auch bei großen Modellen schnell geht.
 
 import * as THREE from 'three';
-import { computeBoundsTree, disposeBoundsTree, acceleratedRaycast } from 'three-mesh-bvh';
+import { bereiteStrahlenVor } from './bvh.js';
 import { inMm } from './masse.js';
-
-// three-mesh-bvh in Three.js einklinken (so steht es in dessen Anleitung)
-THREE.BufferGeometry.prototype.computeBoundsTree = computeBoundsTree;
-THREE.BufferGeometry.prototype.disposeBoundsTree = disposeBoundsTree;
-THREE.Mesh.prototype.raycast = acceleratedRaycast;
 
 const FANG_PIXEL = 12; // so nah muss der Zeiger an Ecke oder Kante sein, um einzurasten
 const KANTEN_WINKEL = 20; // ab diesem Knick (Grad) zwischen zwei Dreiecken gilt es als Kante
@@ -323,34 +318,27 @@ export function erstelleMessen({ szene, kamera, renderer, schnitt, panel, beschr
     return modell ? modell.children.filter((teil) => teil.visible) : [];
   }
 
-  /** Vorsortierung für schnelles Raycasting, erst wenn das Werkzeug wirklich gebraucht wird. */
-  function bereiteVor() {
-    for (const teil of modell.children) {
-      if (!teil.geometry.boundsTree) teil.geometry.computeBoundsTree();
-    }
-  }
-
   return {
     setzeModell(neuesModell) {
       modell = neuesModell;
       kantenSpeicher.clear();
       konturSpeicher.clear();
       loescheAlle();
-      if (aktiv) bereiteVor();
+      if (aktiv) bereiteStrahlenVor(modell.children);
     },
     /** Ein Teil hat eine neue Form (Vasenmodus): Vorberechnetes und alte Messungen passen nicht mehr. */
     formGeaendert(teil) {
       kantenSpeicher.delete(teil);
       konturSpeicher.delete(teil);
       loescheAlle();
-      if (aktiv) bereiteVor();
+      if (aktiv) bereiteStrahlenVor(modell.children);
     },
     setzeAktiv(an) {
       aktiv = an;
       panel.hidden = !an;
       canvas.style.cursor = an ? 'crosshair' : '';
       beginneNeu(); // fertige Messungen bleiben stehen, bis man sie löscht
-      if (an) bereiteVor();
+      if (an) bereiteStrahlenVor(modell.children);
     },
     /**
      * Die Teile stehen jetzt anders (Explosionsansicht). Eine Messung stimmt nur in der Stellung,

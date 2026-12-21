@@ -11,11 +11,12 @@ import { erstelleDateiEingang } from './datei-eingang.js';
 import { ladeStl } from './stl-laden.js';
 import { lade3mf } from './dreimf-laden.js';
 import { stelleAufrecht, erstelleBaugruppe, entferneBaugruppe } from './baugruppe.js';
-import { zeigeTeileliste } from './teileliste.js';
+import { zeigeTeileliste, faerbePunkte } from './teileliste.js';
 import { erstelleSchnitt } from './schnitt.js';
 import { erstelleMessen } from './messen.js';
 import { erstelleExplosion } from './explosion.js';
 import { erstelleDruck } from './druck.js';
+import { bereiteSpiegelungVor } from './druck-material.js';
 import { zerlegeModell } from './zerlegen.js';
 import { aussenmasse } from './masse.js';
 
@@ -26,6 +27,7 @@ const teileliste = document.querySelector('#teileliste');
 
 // Viewer-Kern aufbauen
 const { szene, kamera, renderer } = erstelleSzene(container);
+bereiteSpiegelungVor(renderer);
 
 // Maus- und Touch-Steuerung für die Kamera
 const steuerung = erstelleSteuerung(kamera, renderer.domElement);
@@ -68,6 +70,10 @@ const druck = erstelleDruck({
     teil.geometry.dispose();
     teil.geometry = geometrie;
     messen.formGeaendert(teil);
+  },
+  beiMaterial() {
+    schnitt.farbenGeaendert();
+    faerbePunkte(teileliste, aktuellesModell);
   },
 });
 const schalteSchnitt = verbindeKnopf('#schnitt-knopf', schnitt);
@@ -144,11 +150,11 @@ function zeigeModell(teile, ansichtBehalten = false) {
   schnitt.setzeModell(aktuellesModell);
   messen.setzeModell(aktuellesModell);
   explosion.setzeModell(aktuellesModell);
-  druck.setzeTeile(teile);
   zeigeTeileliste(teileliste, aktuellesModell, () => {
     zeigeMasse();
     schnitt.passeBereichAn();
   });
+  druck.setzeModell(aktuellesModell, teile);
   zeigeMasse();
 }
 

@@ -10,12 +10,13 @@
 
 import * as THREE from 'three';
 import { unzipSync, strFromU8 } from 'three/examples/jsm/libs/fflate.module.js';
+import { ausBambu } from './filament.js';
 
 // Umrechnung in mm, falls eine 3MF eine andere Einheit benutzt
 const EINHEIT_IN_MM = { micron: 0.001, millimeter: 1, centimeter: 10, inch: 25.4, foot: 304.8, meter: 1000 };
 
 /**
- * Liest eine 3MF-Datei. Ergebnis: { teile: [{ name, geometrie }, ...], drucker: Name oder null }
+ * Liest eine 3MF-Datei. Ergebnis: { teile: [{ name, geometrie, filament }, ...], drucker: Name oder null }
  */
 export async function lade3mf(datei) {
   // 1) ZIP entpacken: Ergebnis ist ein Objekt { "Pfad/in/der/zip": Bytes, ... }
@@ -43,6 +44,7 @@ export async function lade3mf(datei) {
   const einheit = haupt.documentElement.getAttribute('unit') || 'millimeter';
   const skalierung = EINHEIT_IN_MM[einheit] ?? 1;
   const bambu = leseBambuInfos(zip);
+  const projekt = leseProjekt(zip);
 
   // 3) Jeden Eintrag im <build> durchgehen: Das sind die Objekte, die auf dem Bett stehen
   const teile = [];
@@ -52,12 +54,12 @@ export async function lade3mf(datei) {
     const matrix = new THREE.Matrix4().makeScale(skalierung, skalierung, skalierung);
     matrix.multiply(leseMatrix(eintrag.getAttribute('transform')));
     const objektName = bambu.objektNamen.get(objektId) || `Objekt ${objektId}`;
-    sammleTeile(hauptPfad, objektId, matrix, objektName);
+    sammleTeile(hauptPfad, objektId, matrix, objektName, bambu.objektRollen.get(objektId));
   }
-  return { teile, drucker: leseDrucker(zip) };
+  return { teile, drucker: projekt.printer_model || null };
 
   // Sucht ein Objekt und sammelt seine Formen ein – folgt dabei allen Verweisen (Komponenten).
-  function sammleTeile(pfad, objektId, matrix, name) {
+  function sammleTeile(pfad, objektId, matrix, name, rolle) {
     const objekt = findeObjekt(leseXml(pfad), objektId);
     if (!objekt) throw new Error(`Objekt ${objektId} nicht gefunden in ${pfad}`);
 
@@ -67,7 +69,7 @@ export async function lade3mf(datei) {
       const geometrie = baueGeometrie(mesh);
       geometrie.applyMatrix4(matrix); // an die richtige Stelle auf dem Bett setzen
       if (matrix.determinant() < 0) dreheDreieckeUm(geometrie); // negativ = Teil ist gespiegelt
-      teile.push({ name, geometrie });
+      teile.push({ name, geometrie, filament: filamentVon(projekt, rolle) });
       return;
     }
 
@@ -84,7 +86,8 @@ export async function lade3mf(datei) {
       // Besteht ein Objekt aus mehreren Teilen, bekommt jedes seinen eigenen Namen
       const teilName =
         komponenten.length > 1 ? bambu.teilNamen.get(teilId) || `${name} · Teil ${nummer + 1}` : name;
-      sammleTeile(teilPfad, teilId, teilMatrix, teilName);
+      // Ein Bauteil kann eine andere Filamentrolle haben als sein Objekt
+      sammleTeile(teilPfad, teilId, teilMatrix, teilName, bambu.teilRollen.get(teilId) || rolle);
     });
   }
 }
@@ -161,47 +164,65 @@ function leseMatrix(text) {
 }
 
 /**
- * Liest, für welchen Drucker das Projekt gemacht ist, z. B. "Bambu Lab A1 mini".
+ * Liest die Projekt-Einstellungen: Drucker, Filamente und vieles mehr.
  * Diese Datei ist kein XML, sondern JSON (ein einfaches Textformat für Daten).
  */
-function leseDrucker(zip) {
+function leseProjekt(zip) {
   const bytes = zip['Metadata/project_settings.config'];
-  if (!bytes) return null;
+  if (!bytes) return {};
   try {
-    return JSON.parse(strFromU8(bytes)).printer_model || null;
+    return JSON.parse(strFromU8(bytes));
   } catch {
-    return null; // unlesbar: Das Modell selbst soll trotzdem laden
+    return {}; // unlesbar: Das Modell selbst soll trotzdem laden
   }
 }
 
 /**
- * Liest Bambu-spezifische Zusatzinfos: Namen der Objekte/Teile und die Art jedes Teils.
+ * Filament einer Rolle ("extruder" bei Bambu, gezählt ab 1). Ohne Angabe: undefined.
+ */
+function filamentVon(projekt, rolle = 1) {
+  const farbe = projekt.filament_colour?.[rolle - 1];
+  if (!farbe) return undefined;
+  return ausBambu({
+    farbe,
+    typ: projekt.filament_type?.[rolle - 1],
+    profil: projekt.filament_settings_id?.[rolle - 1],
+  });
+}
+
+/**
+ * Liest Bambu-spezifische Zusatzinfos: Namen, Art und Filamentrolle der Objekte und Teile.
  * Fehlt die Datei (z. B. bei 3MFs aus anderen Programmen), bleiben die Listen einfach leer.
  */
 function leseBambuInfos(zip) {
   const objektNamen = new Map();
   const teilNamen = new Map();
   const teilArten = new Map();
+  const objektRollen = new Map(); // welche Filamentrolle
+  const teilRollen = new Map();
 
   const bytes = zip['Metadata/model_settings.config'];
-  if (!bytes) return { objektNamen, teilNamen, teilArten };
+  if (!bytes) return { objektNamen, teilNamen, teilArten, objektRollen, teilRollen };
 
   const dokument = new DOMParser().parseFromString(strFromU8(bytes), 'application/xml');
-  const nameAus = (element) => {
+  // Einen Wert aus den <metadata key="..." value="..."> direkt unter einem Element lesen
+  const wertVon = (element, schluessel) => {
     for (const meta of element.children) {
-      if (meta.tagName === 'metadata' && meta.getAttribute('key') === 'name') {
-        return meta.getAttribute('value').replace(/\.(stl|3mf|obj|step)$/i, '');
-      }
+      if (meta.tagName === 'metadata' && meta.getAttribute('key') === schluessel) return meta.getAttribute('value');
     }
     return null;
   };
+  const nameAus = (element) => wertVon(element, 'name')?.replace(/\.(stl|3mf|obj|step)$/i, '') ?? null;
+  const rolleAus = (element) => Number(wertVon(element, 'extruder')) || undefined;
 
   for (const objekt of dokument.querySelectorAll('config > object')) {
     objektNamen.set(objekt.getAttribute('id'), nameAus(objekt));
+    objektRollen.set(objekt.getAttribute('id'), rolleAus(objekt));
     for (const teil of objekt.getElementsByTagName('part')) {
       teilNamen.set(teil.getAttribute('id'), nameAus(teil));
+      teilRollen.set(teil.getAttribute('id'), rolleAus(teil));
       teilArten.set(teil.getAttribute('id'), teil.getAttribute('subtype') || 'normal_part');
     }
   }
-  return { objektNamen, teilNamen, teilArten };
+  return { objektNamen, teilNamen, teilArten, objektRollen, teilRollen };
 }

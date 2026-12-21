@@ -105,7 +105,8 @@ body {
   margin-bottom: 6px;
 }
 .panel details select,
-#druck-teil {
+#druck-teil,
+#druck-filament {
   max-width: 190px; /* lange Teilenamen nicht aus dem Panel ragen lassen */
 }
 .panel-zeile > label {
@@ -230,6 +231,7 @@ body.ziehen-aktiv::after {
 
 select,
 input[type='number'],
+input[type='text'],
 button {
   font: inherit;
   color: inherit;
@@ -244,6 +246,30 @@ button {
 input[type='number'] {
   width: 70px;
   cursor: text;
+}
+#druck-panel input[type='number'] {
+  width: 56px;
+  margin-right: 4px;
+}
+input[type='text'] {
+  flex: 1;
+  min-width: 0;
+  cursor: text;
+}
+input[type='color'] {
+  width: 30px;
+  height: 26px;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.filament-name {
+  flex: 1;
+}
+#druck-filament {
+  max-width: 150px;
 }
 input:disabled {
   opacity: 0.5;

@@ -67,3 +67,10 @@ export function zeigeTeileliste(liste, gruppe, beiAenderung) {
     liste.appendChild(zeile);
   });
 }
+
+/** Farbpunkte an die gerade gezeigten Farben anpassen (Teilefarbe oder Filament). */
+export function faerbePunkte(liste, gruppe) {
+  liste.querySelectorAll('.farbpunkt').forEach((punkt, i) => {
+    punkt.style.background = '#' + gruppe.children[i].material.color.getHexString();
+  });
+}

@@ -245,6 +245,12 @@ export function erstelleSchnitt({ szene, kamera, renderer, steuerung, panel }) {
         }
       }
     },
+    /** Teile haben eine andere Farbe: Schnittflächen anpassen. "helligkeit" dunkelt sie nachts ab. */
+    farbenGeaendert(helligkeit = 1) {
+      for (const { teil, deckel } of flaechen) {
+        deckel.material.color.copy(hellerAls(teil.material.color)).multiplyScalar(helligkeit);
+      }
+    },
     /** Die aktuelle Schnittebene oder null, wenn der Schnitt aus ist. */
     ebene: () => (aktiv ? ebene : null),
     version: () => version,

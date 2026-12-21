@@ -34,11 +34,9 @@ export function zerlegeModell(modell, ebene) {
 
   for (const mesh of modell.children) {
     const original = {
-      name: mesh.name,
-      geometrie: mesh.geometry,
-      farbe: mesh.material.color.clone(),
+      ...mesh.userData.teil, // Name, Form, Filament, Vasenmodus
+      farbe: mesh.userData.farbe,
       sichtbar: mesh.visible,
-      schnittVektor: mesh.userData.schnittVektor,
     };
 
     // Ebene in die Koordinaten des Teils umrechnen (es kann in der Explosionsansicht verschoben sein)
@@ -60,15 +58,17 @@ export function zerlegeModell(modell, ebene) {
     // Merken, in welche Richtung sich die Stücke trennen. Wird ein Stück noch einmal
     // zerlegt, kommt die neue Richtung dazu, so laufen am Ende alle auseinander.
     const bisher = original.schnittVektor || new THREE.Vector3();
+    // Ein Stück einer Vasen-Hülle ist ein normales Teil: Den Schalter gibt es dafür nicht mehr
+    const { vase, massiv, ...rest } = original;
     teile.push(
       {
-        ...original,
+        ...rest,
         name: `${mesh.name} A`,
         geometrie: ergebnis.a,
         schnittVektor: bisher.clone().add(lokaleEbene.normal),
       },
       {
-        ...original,
+        ...rest,
         name: `${mesh.name} B`,
         geometrie: ergebnis.b,
         farbe: undefined, // bekommt eine neue Farbe

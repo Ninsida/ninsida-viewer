@@ -68,16 +68,53 @@
       </div>
 
       <div id="druck-panel" class="panel" hidden>
+        <div class="panel-zeile">
+          <label>
+            Ansicht
+            <select id="druck-ansicht">
+              <option value="modell">Modell</option>
+              <option value="gedruckt">Gedruckt</option>
+            </select>
+          </label>
+          <label>
+            Schicht
+            <select id="druck-schicht">
+              <option value="0.08">0,08 mm</option>
+              <option value="0.12">0,12 mm</option>
+              <option value="0.16">0,16 mm</option>
+              <option value="0.2" selected>0,20 mm</option>
+              <option value="0.24">0,24 mm</option>
+              <option value="0.28">0,28 mm</option>
+            </select>
+          </label>
+        </div>
         <label class="panel-zeile">Teil <select id="druck-teil"></select></label>
+        <div class="panel-zeile">
+          <label>Filament <select id="druck-filament"></select></label>
+          <button id="druck-fuer-alle" type="button">Für alle</button>
+        </div>
+        <details>
+          <summary>Meine Filamente</summary>
+          <div id="druck-filamentliste"></div>
+          <form id="druck-neu" class="panel-zeile">
+            <input id="druck-neu-farbe" type="color" value="#ff7a1a" aria-label="Farbe" />
+            <input id="druck-neu-name" type="text" placeholder="Name, z. B. Hersteller und Farbe" aria-label="Name" />
+            <select id="druck-neu-art" aria-label="Art"></select>
+            <button type="submit" title="Filament zur Liste hinzufügen">+</button>
+          </form>
+        </details>
         <label><input id="druck-vase" type="checkbox" /> Vasenmodus (dünne Hülle, oben offen)</label>
-        <label class="panel-zeile">
-          Wandstärke (mm)
-          <input id="druck-wand" type="number" min="0.2" max="3" step="0.1" value="0.8" />
-        </label>
-        <label class="panel-zeile">
-          Bodenstärke (mm)
-          <input id="druck-boden" type="number" min="0.2" max="10" step="0.2" value="0.6" />
-        </label>
+        <label><input id="druck-kopfueber" type="checkbox" /> Kopfüber gedruckt (Öffnung unten)</label>
+        <div class="panel-zeile">
+          <label>
+            Wand
+            <input id="druck-wand" type="number" min="0.2" max="3" step="0.1" value="0.8" /> mm
+          </label>
+          <label>
+            Boden
+            <input id="druck-boden" type="number" min="0.2" max="10" step="0.2" value="0.6" /> mm
+          </label>
+        </div>
         <div id="druck-hinweis" class="hinweis"></div>
       </div>
 
