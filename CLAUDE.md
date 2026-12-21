@@ -30,14 +30,16 @@ Privater Web-Viewer, um eigene 3D-Druck-Modelle (Bambu-3MF, STL, KI-Modelle) vor
 ## Lernstand
 _Wird am Ende jeder Phase aktualisiert._
 
-- **Aktuelle Phase:** 4 – Explosionsansicht ✅ abgeschlossen. Nächste: Phase 5 – Filament, Lampenlicht und Druckansicht
+- **Aktuelle Phase:** 5 – Filament, Lampenlicht und Druckansicht (angefangen: Vasenmodus-Schalter ist fertig)
+- **Dateien neu in Phase 5:** `src/vasenmodus.js` (massives Teil → Hülle), `src/druck.js` (Panel „Druck“, hier kommen Filament und Schichthöhe dazu)
+- **Phase 4:** ✅ abgeschlossen
 - **Phase 4 gelernt:**
   - Vektor: Pfeil mit Richtung und Länge; jedes Teil hat einen als Weg bei 100 %, der Regler bestimmt den Anteil
   - Mittelpunkt: Pfeil vom Mittelpunkt des Modells zum Mittelpunkt des Teils = strahlenförmige Richtung
   - Animation: in jedem Bild ein Stück weiter, mit sanftem Anfahren und Abbremsen
   - CSG (three-bvh-csg): mit Körpern rechnen, „Modell UND Quader“ und „Modell MINUS Quader“ ergeben zwei Stücke
 - **Dateien neu in Phase 4:** `src/explosion.js`, `src/zerlegen.js`
-- **Vor Phase 5 klären:** offene Fragen zu Lichtquellen und Filamenten in PLAN.md; außerdem Vasenmodus-Modelle (massive STL) fürs Lampenlicht
+- **Offen für Phase 5:** Filamentliste (Frage in PLAN.md). Lichtquelle zum Start: E27, LED A60, warmweiß (LUMO)
 - **Noch offen:** Richtung/Weg pro Teil dauerhaft speichern kommt mit der Datenbank in Phase 7 (Feld `teile`)
 - **Bekannt:** Modelle mit Löchern oder überlappenden Körpern lassen sich nicht überall zerlegen (Meldung im Viewer). Sehr feine Modelle (über 200.000 Dreiecke) brauchen beim Zerlegen einige Sekunden.
 - **Phase 3 gelernt:**
@@ -49,7 +51,7 @@ _Wird am Ende jeder Phase aktualisiert._
   - `localStorage`: kleiner Speicher im Browser, merkt sich die Bett-Wahl
 - **Dateien neu in Phase 3:** `src/schnitt.js`, `src/messen.js`, `src/masse.js`, `src/bett-wahl.js`
 - **Noch offen:** Schnitte als Preset speichern kommt mit der Datenbank in Phase 7 (Feld `schnitte`)
-- **Bekannt:** Modelle für den Vasenmodus (z. B. LUMO-Schirm) sind in der STL massiv, die 0,8-mm-Wand macht erst der Slicer. Schnitt, Wandstärke und später das Lampenlicht zeigen sie deshalb massiv.
+- **Bekannt:** Modelle für den Vasenmodus (z. B. LUMO-Schirm) sind in der STL massiv, die 0,8-mm-Wand macht erst der Slicer. Dafür gibt es den Vasenmodus-Schalter im Panel „Druck“.
 - **Phase 2:** ✅ abgeschlossen
 - **Phase 2 gelernt:**
   - 3MF = ZIP-Datei; entpacken mit fflate (steckt in Three.js: `three/examples/jsm/libs/fflate.module.js`)

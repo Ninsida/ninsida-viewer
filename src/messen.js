@@ -338,6 +338,13 @@ export function erstelleMessen({ szene, kamera, renderer, schnitt, panel, beschr
       loescheAlle();
       if (aktiv) bereiteVor();
     },
+    /** Ein Teil hat eine neue Form (Vasenmodus): Vorberechnetes und alte Messungen passen nicht mehr. */
+    formGeaendert(teil) {
+      kantenSpeicher.delete(teil);
+      konturSpeicher.delete(teil);
+      loescheAlle();
+      if (aktiv) bereiteVor();
+    },
     setzeAktiv(an) {
       aktiv = an;
       panel.hidden = !an;

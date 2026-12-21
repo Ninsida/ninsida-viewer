@@ -239,6 +239,7 @@ export function erstelleSchnitt({ szene, kamera, renderer, steuerung, panel }) {
         deckel.visible = teil.visible;
         for (const s of schablonen) {
           s.visible = teil.visible;
+          s.geometry = teil.geometry; // kann sich ändern (Vasenmodus)
           s.matrix.copy(teil.matrixWorld);
           s.matrixWorldNeedsUpdate = true;
         }

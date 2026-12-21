@@ -104,7 +104,8 @@ body {
 .panel details .panel-zeile {
   margin-bottom: 6px;
 }
-.panel details select {
+.panel details select,
+#druck-teil {
   max-width: 190px; /* lange Teilenamen nicht aus dem Panel ragen lassen */
 }
 .panel-zeile > label {

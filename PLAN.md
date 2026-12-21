@@ -122,6 +122,11 @@ Alle Funktionen hängen an einem gemeinsamen Viewer-Kern und werden als eigene M
 - Eigene Farben per Farbcode, zum Beispiel deine echten Filamentrollen als Liste
 - Farbe pro Teil zuweisen, Mehrfarben-Teile aus der 3MF werden übernommen, wo möglich
 
+### Vasenmodus
+_Ergänzt am 21.12.2026 auf Wunsch._
+- Schalter pro Teil: zeigt ein massives Teil als dünne Hülle mit Boden, oben offen, so wie es im Vasenmodus gedruckt wird
+- Wandstärke (Start 0,8 mm) und Bodenstärke (Start 0,6 mm) einstellbar
+
 ### Druckansicht (so sieht es ungefähr gedruckt aus)
 _Ergänzt am 21.12.2026 auf Wunsch._
 - Umschalter zwischen „Modell“ (glatt) und „Gedruckt“
@@ -161,6 +166,7 @@ Neun Phasen, jede endet mit etwas, das du wirklich benutzen kannst. Erst lokal a
 6. **Phase 5 – Filament und Lampenlicht (Echtzeit)**
    - Lernen: Materialien (MeshPhysicalMaterial), Licht und Schatten, Griffe zum Verschieben (TransformControls)
    - Fertig, wenn eine Lampe nachts leuchtet, ihr Muster an die Wand wirft und du die Lichtquelle verschieben kannst
+   - Dazu: Vasenmodus-Schalter pro Teil (ergänzt am 21.12.2026)
    - Dazu: Druckansicht mit Schichtlinien (ergänzt am 21.12.2026). Fertig, wenn du zwischen „Modell“ und „Gedruckt“ umschalten kannst
 7. **Phase 6 – Druckcheck**
    - Lernen: Flächennormalen, eigene Einfärbung pro Fläche, Rechenarbeit in einen Web Worker auslagern
@@ -191,7 +197,7 @@ Das größte Risiko ist das Bambu-3MF-Format. Deshalb kommt es schon in Phase 2 
 ## Offene Fragen
 
 - [ ] Welches Handy nutzt du für AR, iPhone oder Android?
-- [ ] Welche Lichtquellen kommen in deinen Lampen vor: E27- oder E14-Birne, LED-Streifen, LED-Kerze, mehrere pro Lampe?
+- [ ] Welche Lichtquellen kommen in deinen Lampen vor: E27- oder E14-Birne, LED-Streifen, LED-Kerze, mehrere pro Lampe? (Bekannt aus der LUMO-Datei: E27, LED A60, max. 7 W, warmweiß)
 - [ ] Welche Filamente hast du da (Hersteller, Farbe, Matt/Silk/transluzent)? Daraus wird die Filamentliste.
 - [ ] Ab welcher Wandstärke und welchem Passungsspiel sind deine Drucke bisher gut geworden? Das werden die Startwerte im Druckcheck.
 - [ ] Hosting endgültig: Start mit Supabase wie empfohlen, oder gleich Cloudflare?

@@ -24,6 +24,7 @@
       <button id="schnitt-knopf" type="button" aria-pressed="false">Schnitt</button>
       <button id="messen-knopf" type="button" aria-pressed="false">Messen</button>
       <button id="explosion-knopf" type="button" aria-pressed="false">Explosion</button>
+      <button id="druck-knopf" type="button" aria-pressed="false">Druck</button>
       <span id="masse" title="Außenmaße der sichtbaren Teile"></span>
       <span id="status">… oder STL/3MF ins Fenster ziehen (auch mehrere)</span>
     </div>
@@ -64,6 +65,20 @@
           <button id="messen-loeschen" type="button">Löschen</button>
         </div>
         <div id="messen-hinweis"></div>
+      </div>
+
+      <div id="druck-panel" class="panel" hidden>
+        <label class="panel-zeile">Teil <select id="druck-teil"></select></label>
+        <label><input id="druck-vase" type="checkbox" /> Vasenmodus (dünne Hülle, oben offen)</label>
+        <label class="panel-zeile">
+          Wandstärke (mm)
+          <input id="druck-wand" type="number" min="0.2" max="3" step="0.1" value="0.8" />
+        </label>
+        <label class="panel-zeile">
+          Bodenstärke (mm)
+          <input id="druck-boden" type="number" min="0.2" max="10" step="0.2" value="0.6" />
+        </label>
+        <div id="druck-hinweis" class="hinweis"></div>
       </div>
 
       <div id="explosion-panel" class="panel" hidden>

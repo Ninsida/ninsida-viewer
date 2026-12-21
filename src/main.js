@@ -15,6 +15,7 @@ import { zeigeTeileliste } from './teileliste.js';
 import { erstelleSchnitt } from './schnitt.js';
 import { erstelleMessen } from './messen.js';
 import { erstelleExplosion } from './explosion.js';
+import { erstelleDruck } from './druck.js';
 import { zerlegeModell } from './zerlegen.js';
 import { aussenmasse } from './masse.js';
 
@@ -59,9 +60,20 @@ const explosion = erstelleExplosion({
 document.querySelector('#explosion-einpassen').addEventListener('click', () => {
   kameraAufObjekt(kamera, steuerung, aktuellesModell, true);
 });
+const druck = erstelleDruck({
+  panel: document.querySelector('#druck-panel'),
+  tauscheGeometrie(nummer, geometrie) {
+    const teil = aktuellesModell.children[nummer];
+    teil.geometry.disposeBoundsTree?.();
+    teil.geometry.dispose();
+    teil.geometry = geometrie;
+    messen.formGeaendert(teil);
+  },
+});
 const schalteSchnitt = verbindeKnopf('#schnitt-knopf', schnitt);
 verbindeKnopf('#messen-knopf', messen);
 const schalteExplosion = verbindeKnopf('#explosion-knopf', explosion);
+verbindeKnopf('#druck-knopf', druck);
 
 // Zerlegen: Teile an der Schnittebene trennen. Der Stand davor wird für "rückgängig" gemerkt.
 const originalKnopf = document.querySelector('#original-knopf');
@@ -132,6 +144,7 @@ function zeigeModell(teile, ansichtBehalten = false) {
   schnitt.setzeModell(aktuellesModell);
   messen.setzeModell(aktuellesModell);
   explosion.setzeModell(aktuellesModell);
+  druck.setzeTeile(teile);
   zeigeTeileliste(teileliste, aktuellesModell, () => {
     zeigeMasse();
     schnitt.passeBereichAn();
