@@ -21,6 +21,7 @@ export function erstelleBaugruppe(teile) {
     const material = new THREE.MeshStandardMaterial({
       color: FARBEN[nummer % FARBEN.length], // % = Rest beim Teilen: nach der letzten Farbe von vorn
       roughness: 0.6,
+      side: THREE.DoubleSide, // auch Innenseiten zeichnen, die beim Schnitt sichtbar werden
     });
     const mesh = new THREE.Mesh(teil.geometrie, material);
     mesh.name = teil.name;
@@ -43,6 +44,7 @@ export function entferneBaugruppe(szene, gruppe) {
   gruppe.traverse((objekt) => {
     // traverse = alle Kinder durchgehen; nur Meshes haben Geometrie und Material
     if (objekt.isMesh) {
+      objekt.geometry.disposeBoundsTree?.(); // Vorsortierung von messen.js, falls vorhanden
       objekt.geometry.dispose();
       objekt.material.dispose();
     }

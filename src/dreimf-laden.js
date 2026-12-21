@@ -66,6 +66,7 @@ export async function lade3mf(datei) {
     if (mesh) {
       const geometrie = baueGeometrie(mesh);
       geometrie.applyMatrix4(matrix); // an die richtige Stelle auf dem Bett setzen
+      if (matrix.determinant() < 0) dreheDreieckeUm(geometrie); // negativ = Teil ist gespiegelt
       teile.push({ name, geometrie });
       return;
     }
@@ -129,6 +130,21 @@ function baueGeometrie(mesh) {
   kantig.computeVertexNormals(); // Normalen = Richtung, in die jede Fläche zeigt (fürs Licht)
   geometrie.dispose();
   return kantig;
+}
+
+/**
+ * Beim Spiegeln wird jedes Dreieck "auf links" gedreht (außen und innen vertauscht).
+ * Wir tauschen den 2. und 3. Eckpunkt jedes Dreiecks, dann stimmt die Außenseite wieder.
+ */
+function dreheDreieckeUm(geometrie) {
+  for (const name of ['position', 'normal']) {
+    const werte = geometrie.attributes[name].array;
+    for (let i = 0; i < werte.length; i += 9) {
+      for (let k = 0; k < 3; k++) {
+        [werte[i + 3 + k], werte[i + 6 + k]] = [werte[i + 6 + k], werte[i + 3 + k]];
+      }
+    }
+  }
 }
 
 /**

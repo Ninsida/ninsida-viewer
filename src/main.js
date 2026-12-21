@@ -12,6 +12,9 @@ import { ladeStl } from './stl-laden.js';
 import { lade3mf } from './dreimf-laden.js';
 import { erstelleBaugruppe, entferneBaugruppe } from './baugruppe.js';
 import { zeigeTeileliste } from './teileliste.js';
+import { erstelleSchnitt } from './schnitt.js';
+import { erstelleMessen } from './messen.js';
+import { aussenmasse } from './masse.js';
 
 // Das HTML-Element, in das die 3D-Szene gezeichnet wird
 const container = document.querySelector('#viewer');
@@ -28,11 +31,28 @@ const steuerung = erstelleSteuerung(kamera, renderer.domElement);
 const druckbett = erstelleDruckbett(szene);
 const bettWahl = erstelleBettWahl(document.querySelector('#bett-auswahl'), druckbett);
 
-// Das aktuell angezeigte Modell. Zu Beginn der Testwürfel (30 mm), Unterseite auf dem Bett.
-let aktuellesModell = erstelleWuerfel(30);
-aktuellesModell.position.y = 15;
-szene.add(aktuellesModell);
-kameraAufObjekt(kamera, steuerung, aktuellesModell);
+// Werkzeuge: Schnitt und Messen
+const schnitt = erstelleSchnitt({
+  szene,
+  kamera,
+  renderer,
+  steuerung,
+  panel: document.querySelector('#schnitt-panel'),
+});
+const messen = erstelleMessen({
+  szene,
+  kamera,
+  renderer,
+  schnitt,
+  panel: document.querySelector('#messen-panel'),
+  beschriftungen: document.querySelector('#beschriftungen'),
+});
+verbindeKnopf('#schnitt-knopf', schnitt);
+verbindeKnopf('#messen-knopf', messen);
+
+// Zu Beginn den Testwürfel (30 mm) zeigen
+let aktuellesModell = null;
+zeigeModell([erstelleWuerfel(30)]);
 
 // Wenn Dateien kommen (per Ziehen oder Knopf): alle lesen und zu einer Baugruppe zusammenfügen
 erstelleDateiEingang(document.querySelector('#datei-knopf'), async (dateien) => {
@@ -68,17 +88,43 @@ erstelleDateiEingang(document.querySelector('#datei-knopf'), async (dateien) => 
     return;
   }
 
-  // Altes Modell weg, neue Baugruppe rein, Kamera einpassen
-  entferneBaugruppe(szene, aktuellesModell);
-  aktuellesModell = erstelleBaugruppe(alleTeile);
-  szene.add(aktuellesModell);
-  kameraAufObjekt(kamera, steuerung, aktuellesModell);
-  zeigeTeileliste(teileliste, aktuellesModell);
+  zeigeModell(alleTeile);
 
   const text = alleTeile.length === 1 ? alleTeile[0].name : `${alleTeile.length} Teile`;
   const bettHinweis = bettWahl.passeAn(drucker);
   zeigeStatus([text, bettHinweis, ...probleme].filter(Boolean).join(' · '), probleme.length > 0);
 });
+
+// Altes Modell weg, neues rein, Kamera einpassen und allen Werkzeugen Bescheid geben
+function zeigeModell(teile) {
+  if (aktuellesModell) entferneBaugruppe(szene, aktuellesModell);
+  aktuellesModell = erstelleBaugruppe(teile);
+  szene.add(aktuellesModell);
+  kameraAufObjekt(kamera, steuerung, aktuellesModell);
+
+  schnitt.setzeModell(aktuellesModell);
+  messen.setzeModell(aktuellesModell);
+  zeigeTeileliste(teileliste, aktuellesModell, zeigeMasse);
+  zeigeMasse();
+}
+
+// Außenmaße der sichtbaren Teile oben in der Leiste anzeigen
+function zeigeMasse() {
+  document.querySelector('#masse').textContent = aussenmasse(aktuellesModell);
+}
+
+// Knopf in der Leiste schaltet ein Werkzeug an und aus
+function verbindeKnopf(auswahl, werkzeug) {
+  const knopf = document.querySelector(auswahl);
+  knopf.addEventListener('click', () => {
+    const an = knopf.getAttribute('aria-pressed') !== 'true';
+    knopf.setAttribute('aria-pressed', String(an));
+    werkzeug.setzeAktiv(an);
+    // Merker für style.css: Auf dem Handy rutscht dann die Teileliste nach oben
+    const offen = document.querySelector('#werkzeugleiste [aria-pressed="true"]') !== null;
+    document.body.classList.toggle('werkzeug-offen', offen);
+  });
+}
 
 // Text in der Statuszeile anzeigen (rot, wenn es ein Fehler ist)
 function zeigeStatus(text, istFehler = false) {
@@ -89,6 +135,8 @@ function zeigeStatus(text, istFehler = false) {
 // ANIMATIONSSCHLEIFE: Der Browser ruft diese Funktion etwa 60-mal pro Sekunde auf.
 renderer.setAnimationLoop(() => {
   steuerung.update(); // nötig für das sanfte Auslaufen (Damping)
+  schnitt.aktualisiere();
+  messen.aktualisiere();
   renderer.render(szene, kamera);
 });
 

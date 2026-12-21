@@ -20,9 +20,51 @@
           <option value="aus">Aus</option>
         </select>
       </label>
-      <button id="datei-knopf" type="button">Datei öffnen</button>
+      <button id="datei-knopf" class="haupt" type="button">Datei öffnen</button>
+      <button id="schnitt-knopf" type="button" aria-pressed="false">Schnitt</button>
+      <button id="messen-knopf" type="button" aria-pressed="false">Messen</button>
+      <span id="masse" title="Außenmaße der sichtbaren Teile"></span>
       <span id="status">… oder STL/3MF ins Fenster ziehen (auch mehrere)</span>
     </div>
+
+    <!-- Panels der Werkzeuge unten rechts, werden über die Knöpfe ein- und ausgeblendet -->
+    <div id="panels">
+      <div id="schnitt-panel" class="panel" hidden>
+        <div class="panel-zeile">
+          <label>
+            Achse
+            <select id="schnitt-achse">
+              <option value="x">X (Breite)</option>
+              <option value="y">Y (Tiefe)</option>
+              <option value="z">Z (Höhe)</option>
+            </select>
+          </label>
+          <button id="schnitt-tauschen" type="button">Seite tauschen</button>
+        </div>
+        <div class="panel-zeile">
+          <input id="schnitt-regler" type="range" min="0" step="0.1" aria-label="Position der Schnittebene" />
+          <output id="schnitt-wert"></output>
+        </div>
+        <label><input id="schnitt-griff" type="checkbox" /> Frei drehen (Ringe im Modell ziehen)</label>
+      </div>
+
+      <div id="messen-panel" class="panel" hidden>
+        <div class="panel-zeile">
+          <label>
+            Art
+            <select id="messen-art">
+              <option value="punkte">Punkt zu Punkt</option>
+              <option value="flaechen">Fläche zu Fläche</option>
+            </select>
+          </label>
+          <button id="messen-loeschen" type="button">Löschen</button>
+        </div>
+        <div id="messen-hinweis"></div>
+      </div>
+    </div>
+
+    <!-- Hier erscheinen die Zahlen an den Messlinien -->
+    <div id="beschriftungen"></div>
 
     <!-- Teileliste unten links (wird erst sichtbar, wenn ein Modell mehrere Teile hat) -->
     <div id="teileliste" hidden></div>

@@ -5,8 +5,9 @@
 
 /**
  * Füllt das HTML-Element "liste" mit einer Zeile pro Teil der Baugruppe.
+ * "beiAenderung" wird aufgerufen, wenn ein Teil ein- oder ausgeblendet wurde.
  */
-export function zeigeTeileliste(liste, gruppe) {
+export function zeigeTeileliste(liste, gruppe, beiAenderung) {
   liste.innerHTML = ''; // alte Einträge löschen
 
   // Alle Meshes (sichtbare Teile) der Gruppe einsammeln
@@ -15,7 +16,7 @@ export function zeigeTeileliste(liste, gruppe) {
     if (objekt.isMesh) teile.push(objekt);
   });
 
-  // Bei nur einem Teil (oder dem Testwürfel) braucht es keine Liste
+  // Bei nur einem Teil (z. B. dem Testwürfel) braucht es keine Liste
   liste.hidden = teile.length < 2;
   if (liste.hidden) return;
 
@@ -37,6 +38,7 @@ export function zeigeTeileliste(liste, gruppe) {
     kasten.checked = true;
     kasten.addEventListener('change', () => {
       teil.visible = kasten.checked;
+      beiAenderung();
     });
     haekchen.push(kasten);
 
@@ -58,6 +60,7 @@ export function zeigeTeileliste(liste, gruppe) {
         anderes.visible = sichtbar;
         haekchen[i].checked = sichtbar;
       });
+      beiAenderung();
     });
 
     zeile.append(kasten, punkt, name);

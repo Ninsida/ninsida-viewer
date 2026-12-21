@@ -39,13 +39,90 @@ body {
   font-size: 14px;
 }
 
-/* Der Knopf steht für sich, ohne extra Rahmen drumherum */
+/* Knöpfe stehen für sich. Orange = Hauptknopf oder ein eingeschaltetes Werkzeug */
 #werkzeugleiste > button {
   margin-left: 0;
+}
+#werkzeugleiste > button.haupt,
+#werkzeugleiste > button[aria-pressed='true'] {
   background: #ff7a1a;
   border-color: #ff7a1a;
   color: #1a1a1d;
   font-weight: 600;
+}
+
+/* Leere Felder (z. B. Maße vor dem Laden) nicht als leeren Kasten zeigen */
+#werkzeugleiste > :empty {
+  display: none;
+}
+
+/* Alle Zahlen gleich breit, damit sie beim Ändern nicht hin- und herspringen */
+#masse,
+#schnitt-wert,
+.beschriftung {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Panels der Werkzeuge: unten rechts, auf dem Handy über der Teileliste */
+#panels {
+  position: fixed;
+  right: 12px;
+  bottom: 12px;
+  width: min(320px, calc(100% - 24px));
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.panel {
+  background: rgba(40, 40, 46, 0.9);
+  border: 1px solid #3d3d44;
+  border-radius: 8px;
+  padding: 10px;
+  font-size: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.panel[hidden] {
+  display: none;
+}
+.panel-zeile {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+#schnitt-regler {
+  flex: 1;
+  min-width: 0;
+  accent-color: #ff7a1a;
+}
+#schnitt-wert {
+  min-width: 70px;
+  text-align: right;
+}
+#messen-hinweis {
+  color: #b5b5bd;
+}
+
+/* Zahlen an den Messlinien. Klicks gehen hindurch auf die Szene. */
+#beschriftungen {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.beschriftung {
+  position: absolute;
+  left: 0;
+  top: 0;
+  background: #f4f4f6;
+  color: #1a1a1d;
+  border-radius: 6px;
+  padding: 2px 7px;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
 }
 
 /* Statuszeile: Hinweise und Fehlermeldungen */
@@ -129,4 +206,13 @@ button {
   padding: 2px 6px;
   margin-left: 6px;
   cursor: pointer;
+}
+
+/* Schmaler Bildschirm (Handy): Teileliste nach oben schieben, damit die Panels unten Platz haben */
+@media (max-width: 700px) {
+  body.werkzeug-offen #teileliste {
+    bottom: auto;
+    top: 150px;
+    max-height: 22vh;
+  }
 }

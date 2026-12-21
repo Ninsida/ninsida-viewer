@@ -25,7 +25,10 @@ export function erstelleSzene(container) {
   kamera.lookAt(0, 0, 0); // Blick auf die Mitte
 
   // 3) Der RENDERER: malt das, was die Kamera sieht, als Bild in den Browser.
-  const renderer = new THREE.WebGLRenderer({ antialias: true }); // antialias = glatte Kanten
+  const renderer = new THREE.WebGLRenderer({
+    antialias: true, // glatte Kanten
+    stencil: true, // Schablone, die schnitt.js für die gefüllten Schnittflächen braucht
+  });
   renderer.setPixelRatio(window.devicePixelRatio); // scharf auf Retina-Bildschirmen
   renderer.setSize(container.clientWidth, container.clientHeight);
   container.appendChild(renderer.domElement); // das Zeichenfeld (canvas) in die Seite einfügen

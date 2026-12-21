@@ -30,7 +30,18 @@ Privater Web-Viewer, um eigene 3D-Druck-Modelle (Bambu-3MF, STL, KI-Modelle) vor
 ## Lernstand
 _Wird am Ende jeder Phase aktualisiert._
 
-- **Aktuelle Phase:** 2 – 3MF und Baugruppen ✅ abgeschlossen. Nächste: Phase 3 – Schnitt und Messen
+- **Aktuelle Phase:** 3 – Schnitt und Messen ✅ abgeschlossen. Nächste: Phase 4 – Explosionsansicht
+- **Phase 3 gelernt:**
+  - Clipping Plane: eine Ebene (Richtung + Abstand), alles auf der einen Seite wird nicht gezeichnet; die Datei bleibt unverändert
+  - Stencil Buffer: Schablone, mit der die Schnittfläche nur dort gefüllt wird, wo Material ist
+  - Raycasting: Strahl von der Kamera durch den Mauszeiger, der Treffer ist der Messpunkt
+  - three-mesh-bvh: sortiert Dreiecke in Kisten vor, damit Strahlen schnell sind
+  - Normale: Richtung, in die eine Fläche zeigt; damit misst „Fläche zu Fläche“ senkrecht zur Fläche
+  - `localStorage`: kleiner Speicher im Browser, merkt sich die Bett-Wahl
+- **Dateien neu in Phase 3:** `src/schnitt.js`, `src/messen.js`, `src/masse.js`, `src/bett-wahl.js`
+- **Noch offen:** Schnitte als Preset speichern kommt mit der Datenbank in Phase 7 (Feld `schnitte`)
+- **Bekannt:** Modelle für den Vasenmodus (z. B. LUMO-Schirm) sind in der STL massiv, die 0,8-mm-Wand macht erst der Slicer. Schnitt, Wandstärke und später das Lampenlicht zeigen sie deshalb massiv.
+- **Phase 2:** ✅ abgeschlossen
 - **Phase 2 gelernt:**
   - 3MF = ZIP-Datei; entpacken mit fflate (steckt in Three.js: `three/examples/jsm/libs/fflate.module.js`)
   - XML lesen mit `DOMParser`, Elemente finden mit `getElementsByTagName`, Werte mit `getAttribute`
