@@ -30,7 +30,16 @@ Privater Web-Viewer, um eigene 3D-Druck-Modelle (Bambu-3MF, STL, KI-Modelle) vor
 ## Lernstand
 _Wird am Ende jeder Phase aktualisiert._
 
-- **Aktuelle Phase:** 3 – Schnitt und Messen ✅ abgeschlossen. Nächste: Phase 4 – Explosionsansicht
+- **Aktuelle Phase:** 4 – Explosionsansicht ✅ abgeschlossen. Nächste: Phase 5 – Filament, Lampenlicht und Druckansicht
+- **Phase 4 gelernt:**
+  - Vektor: Pfeil mit Richtung und Länge; jedes Teil hat einen als Weg bei 100 %, der Regler bestimmt den Anteil
+  - Mittelpunkt: Pfeil vom Mittelpunkt des Modells zum Mittelpunkt des Teils = strahlenförmige Richtung
+  - Animation: in jedem Bild ein Stück weiter, mit sanftem Anfahren und Abbremsen
+  - CSG (three-bvh-csg): mit Körpern rechnen, „Modell UND Quader“ und „Modell MINUS Quader“ ergeben zwei Stücke
+- **Dateien neu in Phase 4:** `src/explosion.js`, `src/zerlegen.js`
+- **Vor Phase 5 klären:** offene Fragen zu Lichtquellen und Filamenten in PLAN.md; außerdem Vasenmodus-Modelle (massive STL) fürs Lampenlicht
+- **Noch offen:** Richtung/Weg pro Teil dauerhaft speichern kommt mit der Datenbank in Phase 7 (Feld `teile`)
+- **Bekannt:** Modelle mit Löchern oder überlappenden Körpern lassen sich nicht überall zerlegen (Meldung im Viewer). Sehr feine Modelle (über 200.000 Dreiecke) brauchen beim Zerlegen einige Sekunden.
 - **Phase 3 gelernt:**
   - Clipping Plane: eine Ebene (Richtung + Abstand), alles auf der einen Seite wird nicht gezeichnet; die Datei bleibt unverändert
   - Stencil Buffer: Schablone, mit der die Schnittfläche nur dort gefüllt wird, wo Material ist

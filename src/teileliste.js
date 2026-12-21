@@ -35,7 +35,7 @@ export function zeigeTeileliste(liste, gruppe, beiAenderung) {
     // Häkchen zum Ein-/Ausblenden
     const kasten = document.createElement('input');
     kasten.type = 'checkbox';
-    kasten.checked = true;
+    kasten.checked = teil.visible;
     kasten.addEventListener('change', () => {
       teil.visible = kasten.checked;
       beiAenderung();

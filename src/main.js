@@ -10,11 +10,12 @@ import { erstelleBettWahl } from './bett-wahl.js';
 import { erstelleDateiEingang } from './datei-eingang.js';
 import { ladeStl } from './stl-laden.js';
 import { lade3mf } from './dreimf-laden.js';
-import { erstelleBaugruppe, entferneBaugruppe } from './baugruppe.js';
+import { stelleAufrecht, erstelleBaugruppe, entferneBaugruppe } from './baugruppe.js';
 import { zeigeTeileliste } from './teileliste.js';
 import { erstelleSchnitt } from './schnitt.js';
 import { erstelleMessen } from './messen.js';
 import { erstelleExplosion } from './explosion.js';
+import { zerlegeModell } from './zerlegen.js';
 import { aussenmasse } from './masse.js';
 
 // Das HTML-Element, in das die 3D-Szene gezeichnet wird
@@ -58,13 +59,23 @@ const explosion = erstelleExplosion({
 document.querySelector('#explosion-einpassen').addEventListener('click', () => {
   kameraAufObjekt(kamera, steuerung, aktuellesModell, true);
 });
-verbindeKnopf('#schnitt-knopf', schnitt);
+const schalteSchnitt = verbindeKnopf('#schnitt-knopf', schnitt);
 verbindeKnopf('#messen-knopf', messen);
-verbindeKnopf('#explosion-knopf', explosion);
+const schalteExplosion = verbindeKnopf('#explosion-knopf', explosion);
+
+// Zerlegen: Teile an der Schnittebene trennen. Der Stand davor wird für "rückgängig" gemerkt.
+const originalKnopf = document.querySelector('#original-knopf');
+const fruehereTeile = []; // ein Eintrag pro Zerlegen, der letzte ist der neueste
+document.querySelector('#zerlegen-knopf').addEventListener('click', zerlege);
+originalKnopf.addEventListener('click', () => {
+  zeigeModell(fruehereTeile.pop(), true);
+  zeigeStatus(fruehereTeile.length > 0 ? 'Letztes Zerlegen rückgängig gemacht' : 'Wieder das Original');
+});
 
 // Zu Beginn den Testwürfel (30 mm) zeigen
 let aktuellesModell = null;
-zeigeModell([erstelleWuerfel(30)]);
+let aktuelleTeile = []; // die Liste, aus der das Modell gebaut ist
+zeigeModell(stelleAufrecht([erstelleWuerfel(30)]));
 
 // Wenn Dateien kommen (per Ziehen oder Knopf): alle lesen und zu einer Baugruppe zusammenfügen
 erstelleDateiEingang(document.querySelector('#datei-knopf'), async (dateien) => {
@@ -100,19 +111,23 @@ erstelleDateiEingang(document.querySelector('#datei-knopf'), async (dateien) => 
     return;
   }
 
-  zeigeModell(alleTeile);
+  fruehereTeile.length = 0; // neues Modell: Es gibt nichts mehr rückgängig zu machen
+  zeigeModell(stelleAufrecht(alleTeile));
 
   const text = alleTeile.length === 1 ? alleTeile[0].name : `${alleTeile.length} Teile`;
   const bettHinweis = bettWahl.passeAn(drucker);
   zeigeStatus([text, bettHinweis, ...probleme].filter(Boolean).join(' · '), probleme.length > 0);
 });
 
-// Altes Modell weg, neues rein, Kamera einpassen und allen Werkzeugen Bescheid geben
-function zeigeModell(teile) {
+// Altes Modell weg, neues rein und allen Werkzeugen Bescheid geben.
+// Mit ansichtBehalten = true bleibt die Kamera, wo sie ist (z. B. nach dem Zerlegen).
+function zeigeModell(teile, ansichtBehalten = false) {
   if (aktuellesModell) entferneBaugruppe(szene, aktuellesModell);
+  aktuelleTeile = teile;
   aktuellesModell = erstelleBaugruppe(teile);
   szene.add(aktuellesModell);
-  kameraAufObjekt(kamera, steuerung, aktuellesModell);
+  if (!ansichtBehalten) kameraAufObjekt(kamera, steuerung, aktuellesModell);
+  originalKnopf.hidden = fruehereTeile.length === 0;
 
   schnitt.setzeModell(aktuellesModell);
   messen.setzeModell(aktuellesModell);
@@ -124,16 +139,38 @@ function zeigeModell(teile) {
   zeigeMasse();
 }
 
+// Alle sichtbaren Teile an der Schnittebene trennen und danach auseinanderfahren
+async function zerlege() {
+  zeigeStatus('Zerlege …');
+  // Zwei Bilder warten, damit der Text erscheint, bevor die Rechenarbeit den Browser beschäftigt
+  await new Promise((fertig) => requestAnimationFrame(() => requestAnimationFrame(fertig)));
+
+  const { teile, zerlegt, probleme } = zerlegeModell(aktuellesModell, schnitt.ebene());
+  if (zerlegt === 0) {
+    zeigeStatus(probleme.join(' · ') || 'Die Schnittebene geht durch kein sichtbares Teil.', true);
+    return;
+  }
+  // Einblenden und Ausblenden von eben auch fürs Rückgängigmachen merken
+  aktuelleTeile.forEach((teil, i) => (teil.sichtbar = aktuellesModell.children[i].visible));
+  fruehereTeile.push(aktuelleTeile);
+  zeigeModell(teile, true);
+  zeigeStatus([`Zerlegt in ${teile.length} Teile`, ...probleme].join(' · '), probleme.length > 0);
+
+  schalteSchnitt(false);
+  schalteExplosion(true);
+  explosion.fahreNach(0.5);
+}
+
 // Außenmaße der sichtbaren Teile oben in der Leiste anzeigen
 function zeigeMasse() {
   document.querySelector('#masse').textContent = aussenmasse(aktuellesModell);
 }
 
-// Knopf in der Leiste schaltet ein Werkzeug an und aus
+// Knopf in der Leiste schaltet ein Werkzeug an und aus.
+// Gibt eine Funktion zurück, mit der auch der Code das Werkzeug schalten kann.
 function verbindeKnopf(auswahl, werkzeug) {
   const knopf = document.querySelector(auswahl);
-  knopf.addEventListener('click', () => {
-    const an = knopf.getAttribute('aria-pressed') !== 'true';
+  function schalte(an) {
     knopf.setAttribute('aria-pressed', String(an));
     werkzeug.setzeAktiv(an);
     // Auf schmalen Bildschirmen scrollen die Panels: das gerade geöffnete zeigen
@@ -141,7 +178,9 @@ function verbindeKnopf(auswahl, werkzeug) {
     // Merker für style.css: Auf dem Handy rutscht dann die Teileliste nach oben
     const offen = document.querySelector('#werkzeugleiste [aria-pressed="true"]') !== null;
     document.body.classList.toggle('werkzeug-offen', offen);
-  });
+  }
+  knopf.addEventListener('click', () => schalte(knopf.getAttribute('aria-pressed') !== 'true'));
+  return schalte;
 }
 
 // Text in der Statuszeile anzeigen (rot, wenn es ein Fehler ist)

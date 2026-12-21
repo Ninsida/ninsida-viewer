@@ -47,6 +47,9 @@
           <output id="schnitt-wert"></output>
         </div>
         <label><input id="schnitt-griff" type="checkbox" /> Frei drehen (Ringe im Modell ziehen)</label>
+        <div class="panel-zeile">
+          <button id="zerlegen-knopf" type="button">Hier in zwei Teile zerlegen</button>
+        </div>
       </div>
 
       <div id="messen-panel" class="panel" hidden>
@@ -65,7 +68,8 @@
 
       <div id="explosion-panel" class="panel" hidden>
         <div class="hinweis nur-bei-einem">
-          Dieses Modell hat nur ein Teil. Lade mehrere Dateien zusammen.
+          Dieses Modell hat nur ein Teil. Lade mehrere Dateien zusammen oder zerleg es:
+          Knopf „Schnitt“, Ebene einstellen, dann „Hier in zwei Teile zerlegen“.
         </div>
         <div class="panel-zeile nur-bei-mehreren">
           <label>
@@ -106,6 +110,7 @@
         </details>
         <div class="panel-zeile nur-bei-mehreren">
           <button id="explosion-einpassen" type="button">Ins Bild einpassen</button>
+          <button id="original-knopf" type="button" hidden>Zerlegen rückgängig</button>
         </div>
       </div>
     </div>

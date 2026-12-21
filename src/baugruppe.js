@@ -1,6 +1,7 @@
 // baugruppe.js – Fasst mehrere Teile zu einem Modell zusammen und stellt es aufs Druckbett.
 //
-// Jedes Teil kommt als { name, geometrie } herein, in Druck-Koordinaten (Z ist oben, Maße in mm).
+// Jedes Teil kommt als { name, geometrie } herein. Wurde es im Viewer zerlegt, bringt es noch
+// farbe, sichtbar und schnittVektor mit (siehe zerlegen.js).
 // Die Teile behalten ihre Lage zueinander – nur die ganze Gruppe wird verschoben.
 
 import * as THREE from 'three';
@@ -9,22 +10,40 @@ import * as THREE from 'three';
 const FARBEN = ['#ff7a1a', '#4fa3ff', '#7bd389', '#f2c14e', '#c77dff', '#ff6b8b', '#5ce1e6', '#b0b0b8'];
 
 /**
+ * Achsen anpassen: In STL/3MF ist Z oben, in Three.js ist Y oben → um -90° um X kippen.
+ * Nur einmal direkt nach dem Lesen der Dateien aufrufen.
+ */
+export function stelleAufrecht(teile) {
+  for (const teil of teile) teil.geometrie.rotateX(-Math.PI / 2);
+  return teile;
+}
+
+/**
  * Baut aus einer Liste von Teilen eine THREE.Group, die mittig auf dem Bett steht.
  */
 export function erstelleBaugruppe(teile) {
   const gruppe = new THREE.Group();
 
+  // Farben, die schon vergeben sind (nach dem Zerlegen behalten Teile ihre Farbe)
+  const vergeben = teile.filter((teil) => teil.farbe).map((teil) => `#${teil.farbe.getHexString()}`);
+
   teile.forEach((teil, nummer) => {
-    // Achsen anpassen: In STL/3MF ist Z oben, in Three.js ist Y oben → um -90° um X kippen
-    teil.geometrie.rotateX(-Math.PI / 2);
+    let farbe = teil.farbe;
+    if (!farbe) {
+      // Erste noch freie Farbe; sind alle weg, geht es von vorne los (% = Rest beim Teilen)
+      farbe = FARBEN.find((f) => !vergeben.includes(f)) || FARBEN[nummer % FARBEN.length];
+      vergeben.push(farbe);
+    }
 
     const material = new THREE.MeshStandardMaterial({
-      color: FARBEN[nummer % FARBEN.length], // % = Rest beim Teilen: nach der letzten Farbe von vorn
+      color: farbe,
       roughness: 0.6,
       side: THREE.DoubleSide, // auch Innenseiten zeichnen, die beim Schnitt sichtbar werden
     });
     const mesh = new THREE.Mesh(teil.geometrie, material);
     mesh.name = teil.name;
+    mesh.visible = teil.sichtbar ?? true; // ?? = "wenn nichts angegeben ist, dann"
+    mesh.userData.schnittVektor = teil.schnittVektor;
     gruppe.add(mesh);
   });
 
