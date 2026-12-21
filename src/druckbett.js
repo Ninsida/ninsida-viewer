@@ -5,10 +5,11 @@
 
 import * as THREE from 'three';
 
-// Größe der Druckbetten in mm (Breite x Tiefe)
+// Größe der Druckbetten in mm (Breite x Tiefe), so wie Bambu Studio sie in 3MF-Dateien angibt.
+// bambuName = wie der Drucker in der 3MF heißt (für die automatische Wahl in bett-wahl.js)
 export const BETTEN = {
-  a1mini: { name: 'A1 mini', breite: 180, tiefe: 180 },
-  a2l: { name: 'A2L', breite: 330, tiefe: 330 }, // ca. 33 x 33 cm – bei Bedarf genau anpassen
+  a1mini: { name: 'A1 mini', bambuName: 'Bambu Lab A1 mini', breite: 180, tiefe: 180 },
+  a2l: { name: 'A2L', bambuName: 'Bambu Lab A2L', breite: 330, tiefe: 320 },
 };
 
 const RASTER_ABSTAND = 10; // ein Rasterkästchen = 10 mm

@@ -6,6 +6,7 @@ import { erstelleSzene } from './szene.js';
 import { erstelleWuerfel } from './wuerfel.js';
 import { erstelleSteuerung, kameraAufObjekt } from './steuerung.js';
 import { erstelleDruckbett } from './druckbett.js';
+import { erstelleBettWahl } from './bett-wahl.js';
 import { erstelleDateiEingang } from './datei-eingang.js';
 import { ladeStl } from './stl-laden.js';
 import { lade3mf } from './dreimf-laden.js';
@@ -23,10 +24,9 @@ const { szene, kamera, renderer } = erstelleSzene(container);
 // Maus- und Touch-Steuerung für die Kamera
 const steuerung = erstelleSteuerung(kamera, renderer.domElement);
 
-// Druckbett unter das Modell legen und per Auswahlliste umschaltbar machen
-const bettAuswahl = document.querySelector('#bett-auswahl');
-const druckbett = erstelleDruckbett(szene, bettAuswahl.value);
-bettAuswahl.addEventListener('change', () => druckbett.wechsle(bettAuswahl.value));
+// Druckbett unter das Modell legen; die Wahl kommt von Hand, aus der 3MF oder aus dem Speicher
+const druckbett = erstelleDruckbett(szene);
+const bettWahl = erstelleBettWahl(document.querySelector('#bett-auswahl'), druckbett);
 
 // Das aktuell angezeigte Modell. Zu Beginn der Testwürfel (30 mm), Unterseite auf dem Bett.
 let aktuellesModell = erstelleWuerfel(30);
@@ -42,6 +42,7 @@ erstelleDateiEingang(document.querySelector('#datei-knopf'), async (dateien) => 
 
   const alleTeile = [];
   const probleme = [];
+  let drucker = null; // steht nur in Bambu-3MFs
 
   // Jede Datei nacheinander lesen
   for (const datei of dateien) {
@@ -50,7 +51,9 @@ erstelleDateiEingang(document.querySelector('#datei-knopf'), async (dateien) => 
       if (endung === 'stl') {
         alleTeile.push(...(await ladeStl(datei))); // ... = alle Teile einzeln anhängen
       } else if (endung === '3mf') {
-        alleTeile.push(...(await lade3mf(datei)));
+        const ergebnis = await lade3mf(datei);
+        alleTeile.push(...ergebnis.teile);
+        drucker = drucker || ergebnis.drucker; // bei mehreren 3MFs zählt die erste
       } else {
         probleme.push(`„${datei.name}“ wird nicht unterstützt`);
       }
@@ -73,7 +76,8 @@ erstelleDateiEingang(document.querySelector('#datei-knopf'), async (dateien) => 
   zeigeTeileliste(teileliste, aktuellesModell);
 
   const text = alleTeile.length === 1 ? alleTeile[0].name : `${alleTeile.length} Teile`;
-  zeigeStatus([text, ...probleme].join(' · '), probleme.length > 0);
+  const bettHinweis = bettWahl.passeAn(drucker);
+  zeigeStatus([text, bettHinweis, ...probleme].filter(Boolean).join(' · '), probleme.length > 0);
 });
 
 // Text in der Statuszeile anzeigen (rot, wenn es ein Fehler ist)

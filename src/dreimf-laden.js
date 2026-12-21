@@ -15,7 +15,7 @@ import { unzipSync, strFromU8 } from 'three/examples/jsm/libs/fflate.module.js';
 const EINHEIT_IN_MM = { micron: 0.001, millimeter: 1, centimeter: 10, inch: 25.4, foot: 304.8, meter: 1000 };
 
 /**
- * Liest eine 3MF-Datei und gibt eine Liste von Teilen zurück: [{ name, geometrie }, ...]
+ * Liest eine 3MF-Datei. Ergebnis: { teile: [{ name, geometrie }, ...], drucker: Name oder null }
  */
 export async function lade3mf(datei) {
   // 1) ZIP entpacken: Ergebnis ist ein Objekt { "Pfad/in/der/zip": Bytes, ... }
@@ -54,7 +54,7 @@ export async function lade3mf(datei) {
     const objektName = bambu.objektNamen.get(objektId) || `Objekt ${objektId}`;
     sammleTeile(hauptPfad, objektId, matrix, objektName);
   }
-  return teile;
+  return { teile, drucker: leseDrucker(zip) };
 
   // Sucht ein Objekt und sammelt seine Formen ein – folgt dabei allen Verweisen (Komponenten).
   function sammleTeile(pfad, objektId, matrix, name) {
@@ -142,6 +142,20 @@ function leseMatrix(text) {
   // 3MF schreibt die Zahlen zeilenweise, Three.js erwartet sie spaltenweise → umsortieren
   matrix.set(m[0], m[3], m[6], m[9], m[1], m[4], m[7], m[10], m[2], m[5], m[8], m[11], 0, 0, 0, 1);
   return matrix;
+}
+
+/**
+ * Liest, für welchen Drucker das Projekt gemacht ist, z. B. "Bambu Lab A1 mini".
+ * Diese Datei ist kein XML, sondern JSON (ein einfaches Textformat für Daten).
+ */
+function leseDrucker(zip) {
+  const bytes = zip['Metadata/project_settings.config'];
+  if (!bytes) return null;
+  try {
+    return JSON.parse(strFromU8(bytes)).printer_model || null;
+  } catch {
+    return null; // unlesbar: Das Modell selbst soll trotzdem laden
+  }
 }
 
 /**
