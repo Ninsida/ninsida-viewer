@@ -9,6 +9,6 @@ import * as THREE from 'three';
 export function erstelleWuerfel(kantenlaenge = 30) {
   return {
     name: 'Testwürfel',
-    geometrie: new THREE.BoxGeometry(kantenlaenge, kantenlaenge, kantenlaenge),
+    geometrie: new THREE.BoxGeometry(kantenlaenge, kantenlaenge, kantenlaenge).toNonIndexed(),
   };
 }

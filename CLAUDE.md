@@ -30,7 +30,14 @@ Privater Web-Viewer, um eigene 3D-Druck-Modelle (Bambu-3MF, STL, KI-Modelle) vor
 ## Lernstand
 _Wird am Ende jeder Phase aktualisiert._
 
-- **Aktuelle Phase:** 5 – Filament, Lampenlicht und Druckansicht ✅ abgeschlossen. Nächste: Phase 6 – Druckcheck
+- **Aktuelle Phase:** 6 – Druckcheck ✅ abgeschlossen. Nächste: Phase 7 – Online-Bibliothek
+- **Phase 6 gelernt:**
+  - Flächennormale: Pfeil senkrecht aus der Fläche; zeigt er schräg nach unten, ist es ein Überhang
+  - Farbe pro Eckpunkt (`vertexColors`): Aus Messwerten wird eine Farbkarte
+  - Web Worker: rechnet im Hintergrund, Austausch nur über Nachrichten mit Zahlen
+- **Dateien neu in Phase 6:** `src/druckcheck.js` (Panel „Check“, Farben), `src/druckcheck-worker.js` (Rechnung)
+- **Bekannt:** Wandstärke zählt bei Wänden waagerecht (Linienbreite), Kanten und Gewindespitzen sind ausgenommen. Bei Gewinden zeigt die Passung den Abstand senkrecht zur Flanke, der ist kleiner als das radiale Spiel in OpenSCAD (0,3 radial ≈ 0,15 an der Flanke). Brücken werden als Überhang markiert.
+- **Phase 5:** ✅ abgeschlossen
 - **Phase 5 gelernt:**
   - Material: Farbe, Rauheit, Glanz (`MeshPhysicalMaterial`); Shader: kleines Programm pro Pixel, malt die Schichtlinien
   - Tone Mapping: zu helles Licht sanft in den darstellbaren Bereich drücken, wie eine Kamera
@@ -39,7 +46,6 @@ _Wird am Ende jeder Phase aktualisiert._
   - TransformControls: Pfeile zum Verschieben der Lampe
 - **Dateien neu in Phase 5:** `src/vasenmodus.js`, `src/druck.js` (Panel „Druck“), `src/filament.js`, `src/druck-material.js` (Shader), `src/lampe.js` (Panel „Licht“), `src/lichtweg.js`, `src/raum.js`, `src/speicher.js` (localStorage), `src/bvh.js`
 - **Bekannt:** Lampenlicht ist eine Annäherung, Dichte und Streuung der Filamente sind Schätzwerte (ARTEN in `filament.js`, STREUUNG in `lichtweg.js`). Bei verdecktem Browserfenster rechnet und zeichnet der Browser gebremst.
-- **Startwerte für Phase 6 (vom Nutzer bestätigt):** Wand mindestens 0,8 mm, Passungsspiel mindestens 0,3 mm, beides einstellbar. Messwerkzeug „Fläche zu Fläche“ und `verfolge` in `lichtweg.js` sind Vorlagen für die Wandstärke.
 - **Phase 4:** ✅ abgeschlossen
 - **Phase 4 gelernt:**
   - Vektor: Pfeil mit Richtung und Länge; jedes Teil hat einen als Weg bei 100 %, der Regler bestimmt den Anteil

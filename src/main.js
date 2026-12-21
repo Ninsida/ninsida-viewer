@@ -16,6 +16,7 @@ import { erstelleSchnitt } from './schnitt.js';
 import { erstelleMessen } from './messen.js';
 import { erstelleExplosion } from './explosion.js';
 import { erstelleDruck } from './druck.js';
+import { erstelleDruckcheck } from './druckcheck.js';
 import { erstelleLampe } from './lampe.js';
 import { bereiteSpiegelungVor } from './druck-material.js';
 import { zerlegeModell } from './zerlegen.js';
@@ -39,7 +40,7 @@ const steuerung = erstelleSteuerung(kamera, renderer.domElement);
 const druckbett = erstelleDruckbett(szene);
 const bettWahl = erstelleBettWahl(document.querySelector('#bett-auswahl'), druckbett);
 
-// Werkzeuge: Schnitt, Messen, Explosion, Druck und Licht
+// Werkzeuge: Schnitt, Messen, Explosion, Druck, Licht und Check
 const schnitt = erstelleSchnitt({
   szene,
   kamera,
@@ -78,6 +79,7 @@ const druck = erstelleDruck({
     messen.formGeaendert(teil);
     aktuellesModell.updateMatrixWorld(true);
     lampe.formGeaendert();
+    check.formGeaendert();
   },
   beiMaterial() {
     faerbePunkte(teileliste, aktuellesModell);
@@ -92,6 +94,7 @@ const lampe = erstelleLampe({
   tageslicht,
   panel: document.querySelector('#licht-panel'),
   beiSchalten(an) {
+    if (an && check.istAktiv()) schalteCheck(false); // Farbkarte und Lampenlicht vertragen sich nicht
     druckbett.setzeSichtbar(!an); // im Raum steht die Lampe auf dem Boden, nicht auf dem Druckbett
     druck.erzwingeGedruckt(an);
     // Im Raum etwas zurücktreten, damit man die Wände sieht, und nicht unter den Boden schauen
@@ -100,11 +103,19 @@ const lampe = erstelleLampe({
   },
   beiRaumlicht: (helligkeit) => schnitt.farbenGeaendert(helligkeit),
 });
+const check = erstelleDruckcheck({
+  szene,
+  panel: document.querySelector('#check-panel'),
+  beiSchalten(an) {
+    if (an && lampe.istAktiv()) schalteLicht(false);
+  },
+});
 const schalteSchnitt = verbindeKnopf('#schnitt-knopf', schnitt);
 verbindeKnopf('#messen-knopf', messen);
 const schalteExplosion = verbindeKnopf('#explosion-knopf', explosion);
 verbindeKnopf('#druck-knopf', druck);
-verbindeKnopf('#licht-knopf', lampe);
+const schalteLicht = verbindeKnopf('#licht-knopf', lampe);
+const schalteCheck = verbindeKnopf('#check-knopf', check);
 
 // Zerlegen: Teile an der Schnittebene trennen. Der Stand davor wird für "rückgängig" gemerkt.
 const originalKnopf = document.querySelector('#original-knopf');
@@ -186,6 +197,7 @@ function zeigeModell(teile, ansichtBehalten = false) {
   });
   druck.setzeModell(aktuellesModell, teile);
   lampe.setzeModell(aktuellesModell, modellName);
+  check.setzeModell(aktuellesModell);
   zeigeMasse();
 }
 
@@ -246,6 +258,7 @@ renderer.setAnimationLoop(() => {
   schnitt.aktualisiere();
   messen.aktualisiere();
   lampe.aktualisiere();
+  check.aktualisiere();
   renderer.render(szene, kamera);
 });
 

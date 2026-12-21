@@ -248,6 +248,32 @@ input[type='number'] {
   width: 70px;
   cursor: text;
 }
+#check-panel [hidden] {
+  display: none;
+}
+#check-panel .panel-zeile + .panel-zeile {
+  margin-top: 6px;
+}
+#check-panel > .panel-zeile {
+  margin-top: 0;
+}
+#check-panel select {
+  max-width: 180px;
+}
+#check-legende {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  color: #b5b5bd;
+}
+#check-legende .farbpunkt {
+  display: inline-block;
+  margin-right: 5px;
+}
+#check-ergebnis {
+  max-height: 130px;
+  overflow-y: auto;
+}
 #licht-panel label {
   white-space: nowrap;
 }
