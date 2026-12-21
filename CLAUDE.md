@@ -30,7 +30,11 @@ Privater Web-Viewer, um eigene 3D-Druck-Modelle (Bambu-3MF, STL, KI-Modelle) vor
 ## Lernstand
 _Wird am Ende jeder Phase aktualisiert._
 
-- **Aktuelle Phase:** 6 – Druckcheck ✅ abgeschlossen. Nächste: Phase 7 – Online-Bibliothek
+- **Aktuelle Phase:** 7 – Online-Bibliothek (angefangen: Code fertig und gegen einen Nachbau getestet)
+- **Phase 7, noch zu tun:** Nutzer legt Supabase-Projekt an und führt `supabase/einrichtung.sql` aus → URL und publishable key in `src/supabase-daten.js` → echt testen → GitHub Pages (Vite `base` nicht vergessen) → am Handy testen
+- **Dateien neu in Phase 7:** `src/online.js` (Supabase), `src/bibliothek.js` (Fenster), `src/supabase-daten.js` (öffentliche Projektdaten, niemals secret key), `supabase/einrichtung.sql` (Tabelle, Speicher, RLS-Regeln)
+- **Bekannt:** Zerlegte Stücke werden nicht gespeichert, nur das Original. Filamentliste und Druckbett bleiben pro Browser.
+- **Phase 6:** ✅ abgeschlossen
 - **Phase 6 gelernt:**
   - Flächennormale: Pfeil senkrecht aus der Fläche; zeigt er schräg nach unten, ist es ein Überhang
   - Farbe pro Eckpunkt (`vertexColors`): Aus Messwerten wird eine Farbkarte

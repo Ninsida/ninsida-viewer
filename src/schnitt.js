@@ -75,6 +75,47 @@ export function erstelleSchnitt({ szene, kamera, renderer, steuerung, panel }) {
   });
   griffAn.addEventListener('change', zeigeGriff);
 
+  // --- Gemerkte Schnitte ---
+  let gemerkte = []; // { name, achse, seite, position, ort, drehung }
+  const gemerktWahl = panel.querySelector('#schnitt-gemerkt');
+  panel.querySelector('#schnitt-merken').addEventListener('click', () => {
+    const name = prompt('Name für diesen Schnitt, z. B. „Deckel-Passung“:')?.trim();
+    if (!name) return;
+    gemerkte.push({
+      name,
+      achse: achsenWahl.value,
+      seite,
+      position,
+      ort: griff.position.toArray(),
+      drehung: griff.quaternion.toArray(),
+    });
+    zeigeGemerkte(gemerkte.length - 1);
+  });
+  panel.querySelector('#schnitt-vergessen').addEventListener('click', () => {
+    if (gemerktWahl.value === '') return;
+    gemerkte.splice(Number(gemerktWahl.value), 1);
+    zeigeGemerkte();
+  });
+  gemerktWahl.addEventListener('change', () => {
+    const schnitt = gemerkte[gemerktWahl.value];
+    if (!schnitt) return;
+    achsenWahl.value = schnitt.achse;
+    seite = schnitt.seite;
+    griff.position.fromArray(schnitt.ort);
+    griff.quaternion.fromArray(schnitt.drehung);
+    berechneRichtung();
+    position = schnitt.position;
+    berechneEbene();
+  });
+  function zeigeGemerkte(gewaehlt = '') {
+    gemerktWahl.replaceChildren(
+      new Option(gemerkte.length ? 'Gemerkte Schnitte' : 'Keine gemerkt', ''),
+      ...gemerkte.map(({ name }, i) => new Option(name, i)),
+    );
+    gemerktWahl.value = gewaehlt;
+  }
+  zeigeGemerkte();
+
   /** Setzt die Ebene gerade und in die Mitte des Modells. */
   function stelleMittig() {
     griff.quaternion.identity(); // Drehung zurücksetzen
@@ -226,6 +267,12 @@ export function erstelleSchnitt({ szene, kamera, renderer, steuerung, panel }) {
   return {
     setzeModell,
     setzeAktiv,
+    /** Gemerkte Schnitte für die Bibliothek lesen und wieder einsetzen. */
+    exportiere: () => gemerkte,
+    uebernimm(liste) {
+      gemerkte = Array.isArray(liste) ? liste.filter((s) => ACHSEN[s.achse] && s.ort && s.drehung) : [];
+      zeigeGemerkte();
+    },
     /** Teile wurden bewegt oder ausgeblendet: Regler anpassen, die Ebene selbst bleibt, wo sie ist. */
     passeBereichAn() {
       messeKiste();

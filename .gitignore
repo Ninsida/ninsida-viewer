@@ -6,3 +6,5 @@ dist/
 .DS_Store
 # Testdateien (fremde Modelle, nicht ins Repo)
 testdateien/
+# Nur zum Testen auf diesem Mac
+*.local

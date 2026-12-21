@@ -18,6 +18,7 @@ import { erstelleExplosion } from './explosion.js';
 import { erstelleDruck } from './druck.js';
 import { erstelleDruckcheck } from './druckcheck.js';
 import { erstelleLampe } from './lampe.js';
+import { erstelleBibliothek } from './bibliothek.js';
 import { bereiteSpiegelungVor } from './druck-material.js';
 import { zerlegeModell } from './zerlegen.js';
 import { aussenmasse } from './masse.js';
@@ -126,20 +127,38 @@ originalKnopf.addEventListener('click', () => {
   zeigeStatus(fruehereTeile.length > 0 ? 'Letztes Zerlegen rückgängig gemacht' : 'Wieder das Original');
 });
 
+// Online-Bibliothek
+const bibliothek = erstelleBibliothek({
+  knopf: document.querySelector('#bibliothek-knopf'),
+  fenster: document.querySelector('#bibliothek'),
+  holeStand,
+  async oeffne(dateien, modell) {
+    if (!(await ladeDateien(dateien))) throw new Error('Die Dateien konnten nicht gelesen werden.');
+    stelleHer(modell);
+  },
+});
+
 // Zu Beginn den Testwürfel (30 mm) zeigen
 let aktuellesModell = null;
+let aktuelleDateien = []; // die geladenen Dateien, zum Hochladen in die Bibliothek
 let aktuelleTeile = []; // die Liste, aus der das Modell gebaut ist
 let modellName = 'testwuerfel'; // Namen der geladenen Teile, zum Merken der Lampenposition
 zeigeModell(stelleAufrecht([erstelleWuerfel(30)]));
 
-// Wenn Dateien kommen (per Ziehen oder Knopf): alle lesen und zu einer Baugruppe zusammenfügen
+// Wenn Dateien kommen (per Ziehen oder Knopf): laden, es ist ein neues Modell
 erstelleDateiEingang(document.querySelector('#datei-knopf'), async (dateien) => {
+  if (await ladeDateien(dateien)) bibliothek.neuesModell();
+});
+
+// Alle Dateien lesen und zu einer Baugruppe zusammenfügen. Gibt true zurück, wenn es geklappt hat.
+async function ladeDateien(dateien) {
   zeigeStatus(`Lade ${dateien.length === 1 ? dateien[0].name : dateien.length + ' Dateien'} …`);
   // Kurz warten, damit der Browser den Statustext anzeigt, bevor die Rechenarbeit losgeht
   await new Promise((fertig) => requestAnimationFrame(fertig));
 
   const alleTeile = [];
   const probleme = [];
+  const gelesen = []; // Dateien, die geklappt haben
   let drucker = null; // steht nur in Bambu-3MFs
 
   // Jede Datei nacheinander lesen
@@ -154,7 +173,9 @@ erstelleDateiEingang(document.querySelector('#datei-knopf'), async (dateien) => 
         drucker = drucker || ergebnis.drucker; // bei mehreren 3MFs zählt die erste
       } else {
         probleme.push(`„${datei.name}“ wird nicht unterstützt`);
+        continue;
       }
+      gelesen.push(datei);
     } catch (fehler) {
       console.error(fehler);
       probleme.push(`„${datei.name}“ konnte nicht gelesen werden`);
@@ -163,9 +184,10 @@ erstelleDateiEingang(document.querySelector('#datei-knopf'), async (dateien) => 
 
   if (alleTeile.length === 0) {
     zeigeStatus(probleme.join(' · ') || 'Keine Teile gefunden', true);
-    return;
+    return false;
   }
 
+  aktuelleDateien = gelesen;
   modellName = alleTeile.map((teil) => teil.name).sort().join('+').slice(0, 200);
   fruehereTeile.length = 0; // neues Modell: Es gibt nichts mehr rückgängig zu machen
   zeigeModell(stelleAufrecht(alleTeile));
@@ -173,7 +195,63 @@ erstelleDateiEingang(document.querySelector('#datei-knopf'), async (dateien) => 
   const text = alleTeile.length === 1 ? alleTeile[0].name : `${alleTeile.length} Teile`;
   const bettHinweis = bettWahl.passeAn(drucker);
   zeigeStatus([text, bettHinweis, ...probleme].filter(Boolean).join(' · '), probleme.length > 0);
-});
+  schnitt.uebernimm([]); // gemerkte Schnitte gehören zum vorigen Modell
+  return true;
+}
+
+// Alles einsammeln, was die Bibliothek speichert. Nach dem Zerlegen zählt das Original,
+// denn die Stücke stehen in keiner Datei.
+function holeStand(mitBild = true) {
+  const teile = fruehereTeile[0] ?? aktuelleTeile;
+  const zerlegt = fruehereTeile.length > 0;
+  return {
+    dateien: aktuelleDateien,
+    name: aktuelleDateien.length === 1 ? aktuelleDateien[0].name.replace(/\.(stl|3mf)$/i, '') : `Baugruppe aus ${teile.length} Teilen`,
+    vorschaubild: mitBild ? machVorschaubild() : null,
+    einstellungen: {
+      teile: {
+        ...druck.exportiere(),
+        explosion: zerlegt ? {} : explosion.exportiere(),
+        liste: teile.map(({ name, filament, vase, sichtbar }, i) => ({
+          name,
+          filament,
+          vase,
+          sichtbar: zerlegt ? (sichtbar ?? true) : aktuellesModell.children[i].visible,
+        })),
+      },
+      lichtquellen: lampe.exportiere(),
+      schnitte: schnitt.exportiere(),
+    },
+  };
+}
+
+// Gespeicherte Einstellungen nach dem Laden der Dateien wieder einsetzen
+function stelleHer({ teile = {}, lichtquellen, schnitte }) {
+  const liste = teile.liste ?? [];
+  aktuellesModell.children.forEach((mesh, i) => (mesh.visible = liste[i]?.sichtbar ?? true));
+  zeigeListeDerTeile();
+  druck.uebernimm(teile);
+  explosion.uebernimm(teile.explosion);
+  lampe.uebernimm(lichtquellen);
+  schnitt.uebernimm(schnitte);
+  zeigeMasse();
+}
+
+// Kleines Bild von der aktuellen Ansicht. Direkt nach dem Zeichnen, sonst wäre es leer.
+function machVorschaubild() {
+  renderer.render(szene, kamera);
+  const quelle = renderer.domElement;
+  const bild = document.createElement('canvas');
+  bild.width = 320;
+  bild.height = 240;
+  // Mitte im Format 4:3 ausschneiden
+  const breite = Math.min(quelle.width, (quelle.height * 4) / 3);
+  const hoehe = (breite * 3) / 4;
+  bild
+    .getContext('2d')
+    .drawImage(quelle, (quelle.width - breite) / 2, (quelle.height - hoehe) / 2, breite, hoehe, 0, 0, 320, 240);
+  return bild.toDataURL('image/jpeg', 0.75);
+}
 
 // Altes Modell weg, neues rein und allen Werkzeugen Bescheid geben.
 // Mit ansichtBehalten = true bleibt die Kamera, wo sie ist (z. B. nach dem Zerlegen).
@@ -190,15 +268,19 @@ function zeigeModell(teile, ansichtBehalten = false) {
   schnitt.setzeModell(aktuellesModell);
   messen.setzeModell(aktuellesModell);
   explosion.setzeModell(aktuellesModell);
+  zeigeListeDerTeile();
+  druck.setzeModell(aktuellesModell, teile);
+  lampe.setzeModell(aktuellesModell, modellName);
+  check.setzeModell(aktuellesModell);
+  zeigeMasse();
+}
+
+function zeigeListeDerTeile() {
   zeigeTeileliste(teileliste, aktuellesModell, () => {
     zeigeMasse();
     schnitt.passeBereichAn();
     lampe.teileGeaendert();
   });
-  druck.setzeModell(aktuellesModell, teile);
-  lampe.setzeModell(aktuellesModell, modellName);
-  check.setzeModell(aktuellesModell);
-  zeigeMasse();
 }
 
 // Alle sichtbaren Teile an der Schnittebene trennen und danach auseinanderfahren

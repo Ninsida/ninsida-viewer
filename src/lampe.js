@@ -379,6 +379,14 @@ export function erstelleLampe({ szene, kamera, renderer, steuerung, panel, tages
       quellenGeaendert();
     },
     istAktiv: () => aktiv,
+    /** Lichtquellen für die Bibliothek lesen und wieder einsetzen. */
+    exportiere: () => lies(`licht-${modellName}`, null),
+    uebernimm(daten) {
+      if (!daten) return;
+      schreib(`licht-${modellName}`, daten);
+      quellen = []; // beim nächsten Einrichten kommen sie aus dem Speicher
+      if (aktiv) richteEin();
+    },
     /** Teile haben ein neues Material (Filament oder Ansicht gewechselt). */
     materialGeaendert() {
       stelleRaumlicht();

@@ -21,6 +21,7 @@
         </select>
       </label>
       <button id="datei-knopf" class="haupt" type="button">Datei öffnen</button>
+      <button id="bibliothek-knopf" type="button">Bibliothek</button>
       <button id="schnitt-knopf" type="button" aria-pressed="false">Schnitt</button>
       <button id="messen-knopf" type="button" aria-pressed="false">Messen</button>
       <button id="explosion-knopf" type="button" aria-pressed="false">Explosion</button>
@@ -52,6 +53,13 @@
         <label><input id="schnitt-griff" type="checkbox" /> Frei drehen (Ringe im Modell ziehen)</label>
         <div class="panel-zeile">
           <button id="zerlegen-knopf" type="button">Hier in zwei Teile zerlegen</button>
+        </div>
+        <div class="panel-zeile">
+          <select id="schnitt-gemerkt" aria-label="Gemerkte Schnitte"></select>
+          <span>
+            <button id="schnitt-merken" type="button">Merken</button>
+            <button id="schnitt-vergessen" type="button" title="Gewählten Schnitt vergessen">×</button>
+          </span>
         </div>
       </div>
 
@@ -246,6 +254,51 @@
 
     <!-- Teileliste unten links (wird erst sichtbar, wenn ein Modell mehrere Teile hat) -->
     <div id="teileliste" hidden></div>
+
+    <!-- Online-Bibliothek: eigenes Fenster über dem Viewer -->
+    <dialog id="bibliothek" aria-labelledby="bib-titel">
+      <div class="panel-zeile">
+        <h1 id="bib-titel">Bibliothek</h1>
+        <button id="bib-schliessen" type="button" aria-label="Schließen">×</button>
+      </div>
+      <div id="bib-meldung" class="hinweis" role="status"></div>
+
+      <p id="bib-fehlt" hidden>Die Online-Bibliothek ist noch nicht eingerichtet. Es fehlen die Angaben in src/supabase-daten.js.</p>
+
+      <form id="bib-login" hidden>
+        <label>E-Mail <input id="bib-email" type="email" autocomplete="username" required /></label>
+        <label>Passwort <input id="bib-passwort" type="password" autocomplete="current-password" required /></label>
+        <button type="submit" class="haupt">Anmelden</button>
+      </form>
+
+      <div id="bib-inhalt" hidden>
+        <section id="bib-aktuell">
+          <h2>Aktuelles Modell</h2>
+          <div class="bib-felder">
+            <input id="bib-name" type="text" placeholder="Name" aria-label="Name" />
+            <select id="bib-typ" aria-label="Typ">
+              <option>Teil</option>
+              <option>Lampe</option>
+              <option>Baugruppe</option>
+            </select>
+          </div>
+          <textarea id="bib-notizen" rows="2" placeholder="Notizen" aria-label="Notizen"></textarea>
+          <div>
+            <button id="bib-speichern" type="button" class="haupt">Speichern</button>
+            <button id="bib-kopie" type="button" hidden>Als neues Modell speichern</button>
+          </div>
+        </section>
+        <p id="bib-nichts" class="hinweis">Lade zuerst eine Datei, dann kannst du sie hier speichern.</p>
+
+        <h2>Gespeichert</h2>
+        <p id="bib-leer" class="hinweis" hidden>Noch nichts gespeichert.</p>
+        <div id="bib-liste"></div>
+        <div class="panel-zeile hinweis">
+          <span id="bib-platz"></span>
+          <span><span id="bib-nutzer"></span> <button id="bib-abmelden" type="button">Abmelden</button></span>
+        </div>
+      </div>
+    </dialog>
 
     <!-- Startpunkt unseres JavaScript-Codes -->
     <script type="module" src="/src/main.js"></script>

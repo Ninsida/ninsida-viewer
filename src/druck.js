@@ -124,21 +124,27 @@ export function erstelleDruck({ panel, tauscheGeometrie, beiMaterial }) {
 
   function wendeVaseAn() {
     const nummer = Number(teilWahl.value);
-    const teil = teile[nummer];
     const wand = liesFeld(wandFeld, WAND);
     const boden = liesFeld(bodenFeld, BODEN);
     const kopfueber = kopfAn.checked;
-    const massiv = teil.massiv || teil.geometrie;
+    const grund = setzeVase(nummer, vaseAn.checked ? { wand, boden, kopfueber } : null);
+    if (grund) {
+      vaseAn.checked = Boolean(teile[nummer].vase);
+      hinweis.textContent = grund;
+      return;
+    }
+    zeigeWerte();
+  }
 
-    if (vaseAn.checked) {
-      const { geometrie, grund } = macheVase(massiv, wand, boden, kopfueber);
-      if (grund) {
-        vaseAn.checked = Boolean(teil.vase);
-        hinweis.textContent = grund;
-        return;
-      }
+  /** Vasenmodus eines Teils setzen, null = aus. Gibt einen Grund zurück, wenn es nicht geht. */
+  function setzeVase(nummer, vase) {
+    const teil = teile[nummer];
+    const massiv = teil.massiv || teil.geometrie;
+    if (vase) {
+      const { geometrie, grund } = macheVase(massiv, vase.wand, vase.boden, vase.kopfueber);
+      if (grund) return grund;
       teil.massiv = massiv;
-      teil.vase = { wand, boden, kopfueber };
+      teil.vase = vase;
       teil.geometrie = geometrie;
       tauscheGeometrie(nummer, geometrie);
     } else if (teil.massiv) {
@@ -148,7 +154,7 @@ export function erstelleDruck({ panel, tauscheGeometrie, beiMaterial }) {
       delete teil.vase;
       tauscheGeometrie(nummer, massiv);
     }
-    zeigeWerte();
+    return null;
   }
 
   /** Zahl aus einem Feld lesen und in dessen erlaubte Grenzen bringen. */
@@ -202,6 +208,21 @@ export function erstelleDruck({ panel, tauscheGeometrie, beiMaterial }) {
       teilWahl.selectedIndex = bisher >= 0 && bisher < teile.length ? bisher : 0;
       zeigeWerte();
       faerbe();
+    },
+    /** Ansicht für die Bibliothek lesen. Filament und Vasenmodus stehen in der Teile-Liste. */
+    exportiere: () => ({ ansicht: ansichtWahl.value, schicht: schichtWahl.value }),
+    /** Gespeicherte Einstellungen einsetzen. "liste" = [{ filament, vase }] in der Reihenfolge der Teile. */
+    uebernimm({ ansicht, schicht, liste = [] }) {
+      if (ansicht) ansichtWahl.value = ansicht;
+      if (schicht) schichtWahl.value = schicht;
+      gemeinsam.schichthoehe.value = Number(schichtWahl.value);
+      teile.forEach((teil, nummer) => {
+        const { filament, vase } = liste[nummer] ?? {};
+        if (ARTEN[filament?.art] && /^#[0-9a-f]{6}$/i.test(filament.farbe)) teil.filament = filament;
+        if (vase?.wand > 0 && vase?.boden > 0) setzeVase(nummer, vase);
+      });
+      faerbe();
+      zeigeWerte();
     },
     setzeAktiv(an) {
       panel.hidden = !an; // die Einstellungen selbst bleiben bestehen

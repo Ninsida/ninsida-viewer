@@ -233,6 +233,9 @@ body.ziehen-aktiv::after {
 select,
 input[type='number'],
 input[type='text'],
+input[type='email'],
+input[type='password'],
+textarea,
 button {
   font: inherit;
   color: inherit;
@@ -314,6 +317,118 @@ input[type='color'] {
 }
 input:disabled {
   opacity: 0.5;
+}
+
+/* Fenster "Bibliothek" */
+#bibliothek {
+  width: min(760px, calc(100% - 24px));
+  max-height: calc(100% - 24px);
+  box-sizing: border-box;
+  padding: 18px;
+  color: inherit;
+  background: #232328;
+  border: 1px solid #3d3d44;
+  border-radius: 12px;
+}
+#bibliothek::backdrop {
+  background: rgba(0, 0, 0, 0.6);
+}
+#bibliothek.beschaeftigt button:not(#bib-schliessen) {
+  opacity: 0.5;
+  pointer-events: none;
+}
+#bibliothek h1 {
+  font-size: 20px;
+  margin: 0;
+}
+#bibliothek h2 {
+  font-size: 15px;
+  margin: 18px 0 8px;
+}
+#bibliothek button {
+  margin-left: 0;
+  padding: 5px 12px;
+}
+#bibliothek button.haupt {
+  background: #ff7a1a;
+  border-color: #ff7a1a;
+  color: #1a1a1d;
+  font-weight: 600;
+}
+#bib-meldung.fehler {
+  color: #ff8a80;
+}
+#bib-login {
+  display: grid;
+  gap: 12px;
+  max-width: 320px;
+  margin-top: 12px;
+}
+#bib-login[hidden],
+#bibliothek [hidden] {
+  display: none;
+}
+#bib-login label {
+  display: grid;
+  gap: 4px;
+}
+/* 16 px: Kleinere Schrift lässt das iPhone beim Tippen hineinzoomen */
+#bibliothek input,
+#bibliothek textarea,
+#bibliothek select {
+  font-size: 16px;
+  padding: 6px 8px;
+  margin: 0;
+  cursor: auto;
+}
+#bib-aktuell button {
+  margin-top: 6px;
+}
+.bib-felder {
+  display: flex;
+  gap: 8px;
+}
+#bib-notizen {
+  width: 100%;
+  box-sizing: border-box;
+  margin: 8px 0;
+  resize: vertical;
+}
+#bib-liste {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.bib-karte {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px;
+  background: #1a1a1d;
+  border-radius: 8px;
+  overflow-wrap: anywhere;
+}
+.bib-karte img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: 5px;
+  background: #2a2a2f;
+}
+.bib-karte small {
+  color: #b5b5bd;
+}
+.bib-notiz {
+  max-height: 3.6em;
+  overflow: hidden;
+}
+.bib-karte div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: auto;
+  padding-top: 6px;
 }
 
 /* Schmaler Bildschirm (Handy): Teileliste nach oben schieben, damit die Panels unten Platz haben */

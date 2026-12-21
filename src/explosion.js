@@ -238,6 +238,19 @@ export function erstelleExplosion({ panel, beiBewegung }) {
       }
     },
     fahreNach,
+    /** Einstellungen für die Bibliothek lesen und wieder einsetzen. */
+    exportiere: () => ({
+      art: artWahl.value,
+      eigene: [...eigene].map(([teil, einstellung]) => ({ nummer: teile.indexOf(teil), ...einstellung })),
+    }),
+    uebernimm({ art, eigene: liste = [] } = {}) {
+      if (['strahlen', 'x', 'y', 'z'].includes(art)) artWahl.value = art;
+      eigene.clear();
+      for (const { nummer, richtung, weg } of liste) {
+        if (teile[nummer] && RICHTUNGEN[richtung]) eigene.set(teile[nummer], { richtung, weg: Number(weg) || 0 });
+      }
+      neuBerechnen();
+    },
     /** In jeder Animationsrunde: Teile ein Stück weiterbewegen. */
     aktualisiere() {
       if (!animation) return;
